@@ -3,17 +3,18 @@ import { CanvasTexture, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace
 /**
  * Procedural textures for the highway scene. Everything is drawn on a canvas
  * at runtime, so the scene ships no image files except the original NSRL logo,
- * which is drawn as-is onto the container livery (never redrawn).
+ * which is drawn as-is onto the container livery (never redrawn). The truck's
+ * own surfaces live in truck-textures.ts.
  */
 
-function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+export function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
   return [c, c.getContext('2d')!];
 }
 
-function texture(c: HTMLCanvasElement, srgb = true): CanvasTexture {
+export function texture(c: HTMLCanvasElement, srgb = true): CanvasTexture {
   const t = new CanvasTexture(c);
   if (srgb) t.colorSpace = SRGBColorSpace;
   t.minFilter = LinearMipmapLinearFilter;
@@ -21,8 +22,8 @@ function texture(c: HTMLCanvasElement, srgb = true): CanvasTexture {
   return t;
 }
 
-/** Seeded PRNG so the asphalt looks the same on every visit. */
-function rng(seed: number): () => number {
+/** Seeded PRNG so procedural surfaces look the same on every visit. */
+export function rng(seed: number): () => number {
   return () => {
     seed = (seed * 1664525 + 1013904223) % 4294967296;
     return seed / 4294967296;
@@ -120,101 +121,6 @@ export function beamTexture(): CanvasTexture {
   g.lineTo(0, 0);
   g.closePath();
   g.fill();
-  return texture(c);
-}
-
-/**
- * Container side livery. White ribbed panels, a red base band that repeats
- * the stripes of the NSRL logo, the original logo file, and the company name.
- * `logoAtEnd` places the logo toward the cab on either side of the truck.
- */
-export function liveryTexture(logo: HTMLImageElement | null, logoAtEnd: 'left' | 'right', maxAnisotropy: number): CanvasTexture {
-  const [c, g] = canvas(1536, 672); // 6.4 m × 2.8 m
-  const W = c.width;
-  const H = c.height;
-
-  g.fillStyle = '#f2f1ec';
-  g.fillRect(0, 0, W, H);
-
-  // Vertical panel ribs.
-  for (let i = 0; i < 24; i++) {
-    const px = (i + 0.5) * (W / 24);
-    const rib = g.createLinearGradient(px - 10, 0, px + 10, 0);
-    rib.addColorStop(0, 'rgba(0,0,0,0)');
-    rib.addColorStop(0.45, 'rgba(0,0,0,0.07)');
-    rib.addColorStop(0.55, 'rgba(255,255,255,0.6)');
-    rib.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = rib;
-    g.fillRect(px - 10, 0, 20, H);
-  }
-
-  // Top and bottom rails.
-  g.fillStyle = '#c9c8c2';
-  g.fillRect(0, 0, W, 16);
-  g.fillStyle = '#9b9a95';
-  g.fillRect(0, H - 22, W, 22);
-
-  // Red band with the logo's horizontal stripes.
-  const bandTop = H - 150;
-  g.fillStyle = '#de2a1b';
-  g.fillRect(0, bandTop, W, 128);
-  g.fillStyle = '#f2f1ec';
-  for (let i = 0; i < 4; i++) g.fillRect(0, bandTop + 22 + i * 26, W, 9);
-
-  const toCab = logoAtEnd === 'right';
-  const logoW = 470;
-  const logoH = logo ? (logo.naturalHeight / logo.naturalWidth) * logoW : 0;
-  const logoX = toCab ? W - logoW - 110 : 110;
-  if (logo) g.drawImage(logo, logoX, 110, logoW, logoH);
-
-  g.fillStyle = '#15191b';
-  g.textBaseline = 'alphabetic';
-  g.textAlign = toCab ? 'right' : 'left';
-  const textX = toCab ? logoX - 80 : logoX + logoW + 80;
-  g.font = "780 104px 'Archivo Variable', 'Archivo', system-ui, sans-serif";
-  g.fillText('NORTH SOUTH', textX, 250);
-  g.fillText('ROADLINES', textX, 360);
-  g.font = "600 46px 'Archivo Variable', 'Archivo', system-ui, sans-serif";
-  g.fillStyle = '#b81f14';
-  g.fillText('nsrl.in', textX, 440);
-
-  const t = texture(c);
-  t.anisotropy = maxAnisotropy;
-  return t;
-}
-
-/** Rear doors: two leaves, lock bars, and red–white reflective chevrons. */
-export function rearDoorTexture(): CanvasTexture {
-  const [c, g] = canvas(512, 576); // 2.45 m × 2.8 m
-  const W = c.width;
-  const H = c.height;
-  g.fillStyle = '#e8e7e2';
-  g.fillRect(0, 0, W, H);
-  g.strokeStyle = '#9d9c97';
-  g.lineWidth = 10;
-  g.strokeRect(5, 5, W - 10, H - 10);
-  g.fillStyle = '#8f8e89';
-  g.fillRect(W / 2 - 3, 0, 6, H);
-
-  // Lock bars.
-  g.fillStyle = '#6f706d';
-  for (const bx of [W * 0.2, W * 0.4, W * 0.6, W * 0.8]) {
-    g.fillRect(bx - 5, 20, 10, H - 40);
-    g.fillRect(bx - 16, H * 0.55, 32, 26);
-  }
-
-  // Chevrons along the bottom edge.
-  const y = H - 70;
-  for (let i = 0; i < 12; i++) {
-    g.fillStyle = i % 2 ? '#f2f1ec' : '#de2a1b';
-    g.beginPath();
-    g.moveTo(i * 44, y);
-    g.lineTo(i * 44 + 44, y);
-    g.lineTo(i * 44 + 22, y + 46);
-    g.lineTo(i * 44 - 22, y + 46);
-    g.closePath();
-    g.fill();
-  }
   return texture(c);
 }
 

@@ -47,12 +47,14 @@ export function buildRoad(opts: { quality: 'full' | 'lite'; anisotropy: number }
   const surface = new Mesh(new PlaneGeometry(ROAD.width, length), new MeshStandardMaterial({ map: tex, roughness: 0.92, metalness: 0 }));
   surface.rotation.x = -Math.PI / 2;
   surface.position.set(0, 0, (NEAR + FAR) / 2);
+  surface.receiveShadow = true;
   group.add(surface);
 
   // Verge and fields either side, fading into fog.
   const verge = new Mesh(new PlaneGeometry(400, length), new MeshStandardMaterial({ color: '#1c1a17', roughness: 1 }));
   verge.rotation.x = -Math.PI / 2;
   verge.position.set(0, -0.03, (NEAR + FAR) / 2);
+  verge.receiveShadow = true;
   group.add(verge);
 
   // --- Street furniture ----------------------------------------------------------

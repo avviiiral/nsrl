@@ -11,8 +11,13 @@
 | `public/clients/britannia.svg`, `tata.svg` | the Wikimedia files nsrl.in itself displays | Official logos |
 | `public/clients/dmart.png` | inline image on nsrl.in (196×46) | Low resolution; replace with a vector |
 
-The 3D truck, road and scenery are procedural (no downloaded models). The truck's livery draws
-the original logo file; it does not recreate it.
+The 3D truck, road and scenery are procedural (no downloaded models). The truck is an Indian
+two-axle box truck modelled on the company's own Eicher photo above: rust-red semi-forward cab,
+right-hand drive, black tassels at the front corners, painted bumper insert, yellow commercial
+plate (only the MP 09 series is shown; no registration number is made up), side and rear
+under-run guards, retro-reflective tape, and "HORN OK PLEASE" on the rear doors. The body's front
+repeats the real truck's "GOODS ● CARRIER" panel. Every livery draws the original logo file; it
+does not recreate it. On desktop the low sun casts the truck's shadow onto the road.
 
 ## Still needed
 

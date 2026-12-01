@@ -33,6 +33,8 @@ export const PALETTE = {
 export interface Environment {
   group: Group;
   envMap: Texture;
+  /** The low sun ahead of the truck; the scene may let it cast the truck's shadow. */
+  sun: DirectionalLight;
   dispose(): void;
 }
 
@@ -149,9 +151,11 @@ export function buildEnvironment(renderer: WebGLRenderer, scene: Scene): Environ
   return {
     group,
     envMap,
+    sun,
     dispose() {
       envMap.dispose();
       townTex.dispose();
+      sun.dispose();
     },
   };
 }

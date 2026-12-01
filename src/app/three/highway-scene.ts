@@ -3,6 +3,7 @@ import {
   CatmullRomCurve3,
   Material,
   Mesh,
+  PCFShadowMap,
   PerspectiveCamera,
   SRGBColorSpace,
   Scene,
@@ -90,6 +91,9 @@ export class HighwayScene {
     this.renderer.toneMapping = ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.setPixelRatio(this.dpr);
+    // The low sun casts the truck's long dusk shadow down the road (full tier only).
+    this.renderer.shadowMap.enabled = full;
+    this.renderer.shadowMap.type = PCFShadowMap;
     opts.canvas.addEventListener('webglcontextlost', this.onLost, false);
     document.addEventListener('visibilitychange', this.onVisibility);
   }
@@ -121,11 +125,45 @@ export class HighwayScene {
     await yieldToMain();
     this.truck = buildTruck({ logo, quality: this.opts.quality, anisotropy });
     this.truck.group.position.x = LANE_X;
+    if (this.renderer.shadowMap.enabled) this.castTruckShadow();
     this.scene.add(this.env.group, this.road.group, this.truck.group);
     this.road.update(0, 0);
     this.place(0);
     await yieldToMain();
     await this.renderer.compileAsync(this.scene, this.camera);
+  }
+
+  /**
+   * Only the truck casts, onto the road and onto itself. The shadow camera is a
+   * narrow column around the truck along the sun's direction, so a modest map
+   * stays sharp; the shadow itself runs ~25 m back from the low sun.
+   */
+  private castTruckShadow(): void {
+    const sun = this.env.sun;
+    sun.castShadow = true;
+    sun.target.position.set(LANE_X, 0, 0);
+    sun.position.add(sun.target.position);
+    this.scene.add(sun.target);
+    const cam = sun.shadow.camera;
+    cam.left = -5.5;
+    cam.right = 5.5;
+    cam.top = 5;
+    cam.bottom = -5;
+    cam.near = 20;
+    cam.far = 140;
+    cam.updateProjectionMatrix();
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.bias = -0.0004;
+    sun.shadow.normalBias = 0.03;
+    sun.shadow.radius = 4;
+    // Dusk sky light still reaches into the shadow; keep it from going black.
+    sun.shadow.intensity = 0.8;
+    this.truck.group.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      const mats: Material[] = Array.isArray(o.material) ? o.material : [o.material];
+      if (mats.some((m) => m.transparent)) return; // glows, beams, the contact shadow, decals
+      o.castShadow = o.receiveShadow = true;
+    });
   }
 
   /** Scroll progress through the hero, 0 → 1. The camera eases toward it. */
