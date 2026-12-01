@@ -25,10 +25,13 @@ import { SITE } from '../core/site.config';
         </dd>
       </div>
       <div>
-        <dt>Phone</dt>
+        <dt>Phone and WhatsApp</dt>
         <dd>
           @for (p of site.phones; track p.tel) {
-            <a class="contact__big" [href]="links.tel(p.tel)" [attr.aria-label]="'Call ' + p.display">{{ p.display }}</a>
+            <div class="contact__phone">
+              <a class="contact__big" [href]="links.tel(p.tel)" [attr.aria-label]="'Call ' + p.display">{{ p.display }}</a>
+              <a class="contact__wa" [href]="links.whatsapp(p.whatsapp)" target="_blank" rel="noopener" [attr.aria-label]="'WhatsApp ' + p.display">WhatsApp</a>
+            </div>
           }
         </dd>
       </div>
@@ -44,14 +47,6 @@ import { SITE } from '../core/site.config';
           <a class="text-link" [href]="links.contactCard" [attr.download]="links.contactCardName">Add NSRL to your phone’s contacts</a>
         </dd>
       </div>
-      @if (site.whatsappNumber; as wa) {
-        <div>
-          <dt>WhatsApp</dt>
-          <dd>
-            <a class="text-link" [href]="'https://wa.me/' + wa" rel="noopener" target="_blank">Message us on WhatsApp</a>
-          </dd>
-        </div>
-      }
     </dl>
   `,
   styles: `
@@ -101,6 +96,28 @@ import { SITE } from '../core/site.config';
     .contact__big:hover,
     .contact__big:focus-visible {
       background-size: 100% 4px;
+    }
+    .contact__phone {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 1rem;
+    }
+    .contact__wa {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0 0.9rem;
+      border-radius: 999px;
+      background: #17703c;
+      color: #fff;
+      font-weight: 700;
+      font-size: var(--step--1);
+      text-decoration: none;
+    }
+    .contact__wa:hover,
+    .contact__wa:focus-visible {
+      background: #0f5530;
     }
     .contact__email {
       font-size: clamp(1.25rem, 0.9rem + 1.8vw, 2rem);

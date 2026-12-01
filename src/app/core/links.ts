@@ -29,8 +29,13 @@ function contactCard(): string {
   return lines.join('\r\n');
 }
 
+/** Opening line for a WhatsApp chat, so the team knows where the message came from. */
+const WHATSAPP_HELLO = 'Hello NSRL, I have a transport requirement (via nsrl.in).';
+
 export const LINKS = {
   tel: (tel: string) => `tel:${tel}`,
+  /** WhatsApp chat with a number in international format without '+', e.g. 919893133019. */
+  whatsapp: (number: string, text = WHATSAPP_HELLO) => `https://wa.me/${number}?text=${encodeURIComponent(text)}`,
   /** mailto: with an optional subject line filled in. */
   mail: (subject?: string) => `mailto:${SITE.email}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`,
   /** The head office on Google Maps. */

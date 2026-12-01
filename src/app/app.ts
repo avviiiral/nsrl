@@ -3,6 +3,7 @@ import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from 
 import { filter } from 'rxjs';
 import { AnalyticsService } from './core/analytics.service';
 import { PageSeo, SeoService } from './core/seo.service';
+import { LINKS } from './core/links';
 import { SITE } from './core/site.config';
 import { FooterComponent } from './shared/footer';
 import { HeaderComponent } from './shared/header';
@@ -19,10 +20,11 @@ import { ScrollToTopComponent } from './shared/scroll-to-top';
     <app-footer />
     <app-scroll-to-top />
 
-    <!-- Phones keep call and enquiry one thumb away on every page. -->
+    <!-- Phones keep call, WhatsApp and enquiry one thumb away on every page. -->
     <div class="quick">
-      <a class="quick__call" [href]="'tel:' + phone.tel">Call NSRL</a>
-      <a class="quick__enquiry" routerLink="/enquiry">Request an enquiry</a>
+      <a class="quick__call" [href]="links.tel(phone.tel)" [attr.aria-label]="'Call NSRL on ' + phone.display">Call</a>
+      <a class="quick__wa" [href]="links.whatsapp(phone.whatsapp)" target="_blank" rel="noopener" [attr.aria-label]="'WhatsApp NSRL on ' + phone.display">WhatsApp</a>
+      <a class="quick__enquiry" routerLink="/enquiry">Enquiry</a>
     </div>
   `,
   styles: `
@@ -48,7 +50,7 @@ import { ScrollToTopComponent } from './shared/scroll-to-top';
       inset: auto 0 0 0;
       z-index: 45;
       display: grid;
-      grid-template-columns: 2fr 3fr;
+      grid-template-columns: 1fr 1.2fr 1.3fr;
       box-shadow: 0 -1px 0 rgb(15 18 20 / 0.15);
     }
     .quick a {
@@ -65,6 +67,10 @@ import { ScrollToTopComponent } from './shared/scroll-to-top';
       background: var(--paper);
       color: var(--ink);
     }
+    .quick__wa {
+      background: #17703c;
+      color: #fff;
+    }
     .quick__enquiry {
       background: var(--red);
       color: var(--paper);
@@ -78,6 +84,7 @@ import { ScrollToTopComponent } from './shared/scroll-to-top';
 })
 export class App {
   protected readonly phone = SITE.phones[0];
+  protected readonly links = LINKS;
 
   constructor() {
     const router = inject(Router);

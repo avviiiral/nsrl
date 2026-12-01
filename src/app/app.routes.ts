@@ -10,7 +10,7 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/home').then((m) => m.HomePage),
     data: seo(
       'Road transport, supply chain and 3PL from Indore',
-      'North South Roadlines (NSRL) is an Indore-based logistics company offering road transportation, supply chain management and third-party logistics. Trucking value since 1994.',
+      'North South Roadlines (NSRL) is an Indore-based logistics company offering road transportation, supply chain management and third-party logistics. Trucking value since 1993.',
     ),
   },
   {

@@ -64,8 +64,9 @@ import { NAV, SERVICES, SITE } from '../core/site.config';
               <a [href]="links.directions" target="_blank" rel="noopener">Get directions</a>
             </li>
             @for (p of site.phones; track p.tel) {
-              <li>
+              <li class="footer__phone">
                 <a [href]="links.tel(p.tel)" [attr.aria-label]="'Call ' + p.display">{{ p.display }}</a>
+                <a class="footer__wa" [href]="links.whatsapp(p.whatsapp)" target="_blank" rel="noopener" [attr.aria-label]="'WhatsApp ' + p.display">WhatsApp</a>
               </li>
             }
             <li>
@@ -178,6 +179,17 @@ import { NAV, SERVICES, SITE } from '../core/site.config';
       text-decoration-color: var(--red-glow);
       text-decoration-thickness: 2px;
       text-underline-offset: 0.25em;
+    }
+    .footer__phone {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 0.9rem;
+    }
+    .footer__wa {
+      color: #7ee2a3;
+      font-size: var(--step--1);
+      font-weight: 650;
     }
     .footer__contact {
       margin-top: 0.75rem;

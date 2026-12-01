@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { LINKS } from '../core/links';
 import { SITE } from '../core/site.config';
 import { SplitDirective } from './split.directive';
 
@@ -18,10 +19,11 @@ import { SplitDirective } from './split.directive';
         </div>
         <div class="cta__actions">
           <a class="btn cta__primary" routerLink="/enquiry">Request an enquiry</a>
-          <a class="cta__call" [href]="'tel:' + phone.tel">
+          <a class="cta__call" [href]="links.tel(phone.tel)">
             <span class="cta__call-label">Or call the head office</span>
             <span class="cta__call-number">{{ phone.display }}</span>
           </a>
+          <a class="cta__wa" [href]="links.whatsapp(phone.whatsapp)" target="_blank" rel="noopener">Message us on WhatsApp</a>
         </div>
       </div>
     </section>
@@ -91,6 +93,22 @@ import { SplitDirective } from './split.directive';
     .cta__call:focus-visible .cta__call-number {
       background-size: 100% 3px;
     }
+    .cta__wa {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      margin-top: -0.75rem;
+      padding: 0 1rem;
+      border-radius: 999px;
+      background: #17703c;
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .cta__wa:hover,
+    .cta__wa:focus-visible {
+      background: #0f5530;
+    }
     @media (min-width: 60rem) {
       .cta__inner {
         grid-template-columns: 1fr auto;
@@ -102,4 +120,5 @@ export class CtaSectionComponent {
   readonly title = input('Tell us what needs to move.');
   readonly text = input('Share the load, the pickup point and the destination. The Indore team will come back to you.');
   protected readonly phone = SITE.phones[0];
+  protected readonly links = LINKS;
 }

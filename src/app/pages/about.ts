@@ -288,6 +288,7 @@ export class AboutPage {
       ],
     },
     { label: 'Phone', items: SITE.phones.map((p) => ({ text: p.display, href: LINKS.tel(p.tel) })) },
+    { label: 'WhatsApp', items: SITE.phones.map((p) => ({ text: p.display, href: LINKS.whatsapp(p.whatsapp), external: true })) },
     { label: 'Email', items: [{ text: SITE.email, href: LINKS.mail('Enquiry from nsrl.in') }] },
     { label: 'Branches', items: CITIES.filter((c) => c.branch && !c.headOffice).map(city) },
     { label: 'Cities served', items: CITIES.filter((c) => c.served).map(city) },

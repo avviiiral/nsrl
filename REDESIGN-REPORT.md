@@ -19,9 +19,10 @@ Discrepancies found on the live site (documented, not resolved — needs the com
 
 | Item | Live site says | This build |
 | --- | --- | --- |
-| Founding year | "since 1993" (About copy) vs "since 1994" (tagline) | Only the tagline is used; no year counters |
+| Founding year | "since 1993" (About copy) vs "since 1994" (tagline) | **Resolved 1 Dec 2026:** 1993, confirmed by NSRL |
 | Experience | "30 years of Experience" vs "over 31 years, spanning over 4 decades" in the same block | No experience figure shown |
-| Email | northsouthrl@gmail.com (Contact) vs nsrl@gmail.com (Enquiry page) | northsouthrl@gmail.com only |
+| Email | northsouthrl@gmail.com (Contact) vs nsrl@gmail.com (Enquiry page) | **Resolved 1 Dec 2026:** northsouthrl@gmail.com, confirmed by NSRL |
+| Phone numbers | 94254-10665, 92001-61925, 98931-33019 | **Updated 1 Dec 2026** by NSRL for calls and WhatsApp: 98931-33019, 94254-10665, 85160-63639, 62617-77437 |
 
 Functional findings on the live site:
 - **Enquiry form sends nothing.** Its submit handler reads the fields, calls `preventDefault()`

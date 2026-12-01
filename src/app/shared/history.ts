@@ -5,9 +5,8 @@ import { MotionService } from '../core/motion';
 /**
  * The company's history as three stops along a road. As the section scrolls
  * through the viewport the road draws itself and a truck marker drives to
- * each stop in turn. No founding year is asserted: nsrl.in says NSRL has been
- * in supply chain and logistics management since 1993, and its tagline says
- * "since 1994"; the first stop quotes the 1993 statement as worded there.
+ * each stop in turn. The first stop carries 1993, the year NSRL confirmed
+ * (nsrl.in's tagline had said 1994).
  */
 @Component({
   selector: 'app-history',

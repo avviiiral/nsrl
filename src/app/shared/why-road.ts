@@ -50,7 +50,7 @@ export class WhyRoadComponent {
   protected readonly reasons = [
     {
       term: 'An established operator',
-      text: 'NSRL has worked under the line “Trucking value since 1994”. This is a long-running road logistics business, not a new entrant.',
+      text: 'NSRL has worked under the line “Trucking value since 1993”. This is a long-running road logistics business, not a new entrant.',
     },
     {
       term: 'Run from Indore',

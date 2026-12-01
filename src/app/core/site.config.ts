@@ -40,14 +40,12 @@ export type ImageKey = 'hero' | 'intro' | 'about' | 'transport' | 'supplyChain' 
 export const SITE = {
   name: 'North South Roadlines',
   brand: 'NSRL',
-  tagline: 'Trucking value since 1994',
+  /** Confirmed by NSRL on 1 Dec 2026: the company dates from 1993 (nsrl.in's tagline said 1994). */
+  tagline: 'Trucking value since 1993',
   business: 'Supply chain and logistics management, transportation and third-party logistics (3PL).',
-  /** nsrl.in: "NSRL has been in Supply Chain & Logistics Management since 1993." */
+  /** nsrl.in: "NSRL has been in Supply Chain & Logistics Management since 1993"; confirmed by NSRL. */
   logisticsSince: 1993,
-  /**
-   * nsrl.in's homepage heading reads "30 years of Experience" (its body copy also says
-   * "over 31 years"), so the site states 30+ and no more.
-   */
+  /** Stated as 30+: true since 1993 without depending on the month the company began. */
   experienceYears: 30,
   /** nsrl.in: "Airtel's first logistics partner in Central India 2 decades ago." */
   firstPartner: 'Airtel',
@@ -65,14 +63,19 @@ export const SITE = {
     height: 200,
   } as { src: string; srcset?: string; width: number; height: number } | null,
 
+  /**
+   * Numbers for calls and WhatsApp, as confirmed by NSRL on 1 Dec 2026, in the order
+   * given; the first is shown wherever the site offers a single number.
+   * (+91 92001-61925 from the old site is no longer listed.)
+   */
   phones: [
-    { display: '+91 94254-10665', tel: '+919425410665', primary: true },
-    { display: '+91 92001-61925', tel: '+919200161925', primary: false },
-    { display: '+91 98931-33019', tel: '+919893133019', primary: false },
+    { display: '+91 98931-33019', tel: '+919893133019', whatsapp: '919893133019', primary: true },
+    { display: '+91 94254-10665', tel: '+919425410665', whatsapp: '919425410665', primary: false },
+    { display: '+91 85160-63639', tel: '+918516063639', whatsapp: '918516063639', primary: false },
+    { display: '+91 62617-77437', tel: '+916261777437', whatsapp: '916261777437', primary: false },
   ],
+  /** Confirmed by NSRL as the company email (the old Enquiry page's nsrl@gmail.com is not used). */
   email: 'northsouthrl@gmail.com',
-  /** Set only after the company confirms which number is on WhatsApp, e.g. '919425410665'. */
-  whatsappNumber: null as string | null,
   /** Existing "Login" portal URL. Set only once the real destination is confirmed. */
   loginUrl: null as string | null,
   /** Verified social profiles only. */
