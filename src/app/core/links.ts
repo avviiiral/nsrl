@@ -1,5 +1,5 @@
 import { environment } from '../../environments/environment';
-import { City, SITE } from './site.config';
+import { SITE } from './site.config';
 
 /**
  * Every way to reach NSRL, as a link: phone, email, the head office on a map,
@@ -11,19 +11,19 @@ import { City, SITE } from './site.config';
 const place = encodeURIComponent(SITE.address.mapQuery);
 
 /** Escape a value for a vCard property (RFC 6350 §3.4). */
-const v = (s: string) => s.replace(/\\/g, '\\\\').replace(/,/g, '\\,').replace(/;/g, '\\;');
+const escapeVCard = (s: string) => s.replace(/\\/g, '\\\\').replace(/,/g, '\\,').replace(/;/g, '\\;');
 
 function contactCard(): string {
   const lines = [
     'BEGIN:VCARD',
     'VERSION:3.0',
-    `FN:${v(SITE.name)}`,
-    `ORG:${v(SITE.name)}`,
+    `FN:${escapeVCard(SITE.name)}`,
+    `ORG:${escapeVCard(SITE.name)}`,
     ...SITE.phones.map((p) => `TEL;TYPE=WORK,VOICE${p.primary ? ',PREF' : ''}:${p.tel}`),
     `EMAIL;TYPE=WORK:${SITE.email}`,
-    `ADR;TYPE=WORK:;;${v(SITE.address.street)};${v(SITE.address.city)};${v(SITE.address.region)};;India`,
+    `ADR;TYPE=WORK:;;${escapeVCard(SITE.address.street)};${escapeVCard(SITE.address.city)};${escapeVCard(SITE.address.region)};;India`,
     `URL:${environment.siteUrl}`,
-    `NOTE:${v(SITE.tagline)}`,
+    `NOTE:${escapeVCard(SITE.tagline)}`,
     'END:VCARD',
   ];
   return lines.join('\r\n');
@@ -48,8 +48,3 @@ export const LINKS = {
   contactCard: `data:text/vcard;charset=utf-8,${encodeURIComponent(contactCard())}`,
   contactCardName: 'North-South-Roadlines.vcf',
 };
-
-/** Router link to a city on the network map: /network?city=pune#map. */
-export function cityLink(c: City): { path: string; queryParams: { city: string }; fragment: string } {
-  return { path: '/network', queryParams: { city: c.id }, fragment: 'map' };
-}
