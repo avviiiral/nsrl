@@ -533,3 +533,20 @@ export function cabSideTexture(cab: { back: number; front: number; floor: number
 
   return texture(c);
 }
+
+/**
+ * Lamp glare as a lens records it: a near-white core, a short warm bloom and
+ * a faint wide falloff. Additive, so it only brightens.
+ */
+export function glareTexture(): CanvasTexture {
+  const [c, g] = canvas(256, 256);
+  const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  grad.addColorStop(0, 'rgba(255,252,240,1)');
+  grad.addColorStop(0.08, 'rgba(255,246,222,0.95)');
+  grad.addColorStop(0.2, 'rgba(255,226,180,0.45)');
+  grad.addColorStop(0.45, 'rgba(255,205,150,0.12)');
+  grad.addColorStop(1, 'rgba(255,200,140,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 256, 256);
+  return texture(c);
+}

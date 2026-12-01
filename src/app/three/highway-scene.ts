@@ -12,6 +12,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { buildEnvironment, Environment } from './environment';
+import { Lens } from './lens';
 import { buildRoad, Road } from './road';
 import { buildTruck, Truck } from './truck';
 
@@ -47,6 +48,8 @@ const UP_SHIFT = 0.62;
 
 export class HighwayScene {
   private readonly renderer: WebGLRenderer;
+  /** Bloom and grain on the full tier; phones render straight to the screen. */
+  private readonly lens: Lens | null;
   private readonly scene = new Scene();
   private readonly camera = new PerspectiveCamera(SHOTS[0].fov, 1, 0.1, 900);
   private readonly path = new CatmullRomCurve3(SHOTS.map((s) => new Vector3(...s.pos)), false, 'centripetal');
@@ -79,10 +82,11 @@ export class HighwayScene {
 
   private constructor(private readonly opts: HighwaySceneOptions) {
     const full = opts.quality === 'full';
-    this.dpr = Math.min(window.devicePixelRatio || 1, full ? 1.75 : 1.25);
+    this.dpr = Math.min(window.devicePixelRatio || 1, full ? 1.5 : 1.25);
     this.renderer = new WebGLRenderer({
       canvas: opts.canvas,
-      antialias: full,
+      // The full tier antialiases inside the lens's HDR target; the screen buffer needs none.
+      antialias: false,
       alpha: false,
       powerPreference: full ? 'high-performance' : 'low-power',
       stencil: false,
@@ -94,6 +98,8 @@ export class HighwayScene {
     // The low sun casts the truck's long dusk shadow down the road (full tier only).
     this.renderer.shadowMap.enabled = full;
     this.renderer.shadowMap.type = PCFShadowMap;
+    // The lens needs to render to half-float targets; without that, render straight to screen.
+    this.lens = full && this.renderer.extensions.has('EXT_color_buffer_float') ? new Lens(this.renderer) : null;
     opts.canvas.addEventListener('webglcontextlost', this.onLost, false);
     document.addEventListener('visibilitychange', this.onVisibility);
   }
@@ -123,8 +129,7 @@ export class HighwayScene {
     await yieldToMain();
     this.road = buildRoad({ quality: this.opts.quality, anisotropy });
     await yieldToMain();
-    this.truck = buildTruck({ logo, quality: this.opts.quality, anisotropy });
-    this.truck.group.position.x = LANE_X;
+    this.truck = buildTruck({ logo, quality: this.opts.quality, anisotropy, laneX: LANE_X });
     if (this.renderer.shadowMap.enabled) this.castTruckShadow();
     this.scene.add(this.env.group, this.road.group, this.truck.group);
     this.road.update(0, 0);
@@ -192,6 +197,7 @@ export class HighwayScene {
     this.width = Math.max(1, width);
     this.height = Math.max(1, height);
     this.renderer.setSize(this.width, this.height, false);
+    this.lens?.resize();
     this.camera.aspect = this.width / this.height;
     if (!this.running) this.renderOnce();
   }
@@ -213,7 +219,7 @@ export class HighwayScene {
     if (!this.truck || this.disposed) return;
     this.progress = this.target;
     this.place(0);
-    this.renderer.render(this.scene, this.camera);
+    this.draw();
     this.ready();
   }
 
@@ -234,6 +240,7 @@ export class HighwayScene {
     });
     textures.forEach((t) => t.dispose());
     this.env?.dispose();
+    this.lens?.dispose();
     this.scene.clear();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
@@ -257,10 +264,15 @@ export class HighwayScene {
     this.truck.update(this.time, this.distance);
     this.place(dt);
 
-    this.renderer.render(this.scene, this.camera);
+    this.draw();
     this.ready();
     this.raf = requestAnimationFrame(this.tick);
   };
+
+  private draw(): void {
+    if (this.lens) this.lens.render(this.scene, this.camera, this.time);
+    else this.renderer.render(this.scene, this.camera);
+  }
 
   private place(_dt: number): void {
     const p = this.progress;
@@ -314,6 +326,7 @@ export class HighwayScene {
       this.dpr = Math.max(MIN_DPR, this.dpr - 0.35);
       this.renderer.setPixelRatio(this.dpr);
       this.renderer.setSize(this.width, this.height, false);
+      this.lens?.resize();
       return true;
     }
     if (fps < 20 && ++this.struggling >= 2) {

@@ -17,7 +17,10 @@ right-hand drive, black tassels at the front corners, painted bumper insert, yel
 plate (only the MP 09 series is shown; no registration number is made up), side and rear
 under-run guards, retro-reflective tape, and "HORN OK PLEASE" on the rear doors. The body's front
 repeats the real truck's "GOODS ● CARRIER" panel. Every livery draws the original logo file; it
-does not recreate it. On desktop the low sun casts the truck's shadow onto the road.
+does not recreate it. The headlamps are real spot lights that light the road (worn asphalt
+whose tyre-polished wheel tracks catch them) rather than a painted beam; the truck's materials
+carry road dust, dirt runs and occlusion under the body. On desktop the low sun casts the
+truck's shadow, and the frame is rendered in HDR so lamps bloom, with fine film grain.
 
 ## Still needed
 

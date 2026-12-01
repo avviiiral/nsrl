@@ -12,7 +12,7 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import { ROAD, radialTexture, roadTexture } from './textures';
+import { ROAD, radialTexture, roadTextures } from './textures';
 
 /**
  * The carriageway and everything that streams past the truck.
@@ -41,10 +41,14 @@ export function buildRoad(opts: { quality: 'full' | 'lite'; anisotropy: number }
   const full = opts.quality === 'full';
 
   // --- Surface ----------------------------------------------------------------
-  const tex = roadTexture(opts.anisotropy);
+  const { map: tex, roughness: gloss } = roadTextures(opts.anisotropy);
   const length = SPAN + 40;
   tex.repeat.set(1, length / ROAD.tile);
-  const surface = new Mesh(new PlaneGeometry(ROAD.width, length), new MeshStandardMaterial({ map: tex, roughness: 0.92, metalness: 0 }));
+  gloss.repeat.copy(tex.repeat);
+  const surface = new Mesh(
+    new PlaneGeometry(ROAD.width, length),
+    new MeshStandardMaterial({ map: tex, roughnessMap: gloss, roughness: 1, metalness: 0, bumpMap: opts.quality === 'full' ? tex : null, bumpScale: 0.6 }),
+  );
   surface.rotation.x = -Math.PI / 2;
   surface.position.set(0, 0, (NEAR + FAR) / 2);
   surface.receiveShadow = true;
@@ -154,6 +158,7 @@ export function buildRoad(opts: { quality: 'full' | 'lite'; anisotropy: number }
     update(dt: number, speed: number) {
       const move = speed * dt;
       tex.offset.y = (tex.offset.y + move / ROAD.tile) % 1;
+      gloss.offset.y = tex.offset.y;
 
       for (const s of streams) {
         if (s.mesh === carLamps) continue;

@@ -1,5 +1,6 @@
 import {
   BackSide,
+  BufferAttribute,
   Color,
   CylinderGeometry,
   DirectionalLight,
@@ -72,6 +73,8 @@ function skyMaterial(): ShaderMaterial {
         col = mix(col, zenith, smoothstep(0.25, 0.85, h));
         float s = max(dot(d, sunDir), 0.0);
         col += sun * (pow(s, 380.0) * 2.4 + pow(s, 24.0) * 0.35 + pow(s, 4.0) * 0.12) * smoothstep(-0.05, 0.02, h);
+        // Dither (about one 8-bit step, scaled to the colour) so the gradient never bands.
+        col *= 1.0 + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.012;
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -80,24 +83,50 @@ function skyMaterial(): ShaderMaterial {
   });
 }
 
-/** A ring of low hills, built as a jagged cylinder wall well inside the fog. */
-function hills(radius: number, height: number, seed: number, color: string): Mesh {
-  const seg = 160;
+/**
+ * A ring of hills, built as a cylinder wall well inside the fog. The ridge is
+ * periodic fractal noise (broad masses, then shoulders, then small breaks),
+ * and the colour lifts toward the haze at the crest, as distance does to hills.
+ */
+function hills(radius: number, height: number, seed: number, color: string, crest: string): Mesh {
+  const seg = 420;
   const geo = new CylinderGeometry(radius, radius, height, seg, 1, true);
   const pos = geo.attributes['position'];
   let s = seed;
   const rand = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-  const peaks = Array.from({ length: seg + 1 }, () => rand());
+  const octaves: [number, number][] = [
+    [5, 0.5],
+    [11, 0.26],
+    [23, 0.13],
+    [53, 0.07],
+    [127, 0.035],
+  ];
+  const tables = octaves.map(([n]) => Array.from({ length: n }, rand));
+  const ridge = (u: number) => {
+    let v = 0;
+    octaves.forEach(([n, amp], o) => {
+      const x = u * n;
+      const i = Math.floor(x);
+      const f = x - i;
+      const t = f * f * (3 - 2 * f);
+      v += amp * (tables[o][i % n] * (1 - t) + tables[o][(i + 1) % n] * t);
+    });
+    return Math.pow(v / 1.0, 1.35);
+  };
+  const base = new Color(color);
+  const top = new Color(crest);
+  const colors = new Float32Array(pos.count * 3);
   for (let i = 0; i < pos.count; i++) {
-    if (pos.getY(i) > 0) {
-      const a = Math.atan2(pos.getZ(i), pos.getX(i));
-      const k = Math.round(((a + Math.PI) / (Math.PI * 2)) * seg);
-      const ridge = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(a * 5 + seed)) * (0.6 + 0.4 * peaks[k]);
-      pos.setY(i, -height / 2 + height * ridge);
+    const up = pos.getY(i) > 0;
+    if (up) {
+      const u = (Math.atan2(pos.getZ(i), pos.getX(i)) + Math.PI) / (Math.PI * 2);
+      pos.setY(i, -height / 2 + height * (0.12 + 0.88 * ridge(u % 1)));
     }
+    (up ? top : base).toArray(colors, i * 3);
   }
+  geo.setAttribute('color', new BufferAttribute(colors, 3));
   geo.computeVertexNormals();
-  const mesh = new Mesh(geo, new MeshBasicMaterial({ color, side: BackSide, fog: true }));
+  const mesh = new Mesh(geo, new MeshBasicMaterial({ vertexColors: true, side: BackSide, fog: true }));
   mesh.position.y = height / 2 - 0.5;
   return mesh;
 }
@@ -112,8 +141,8 @@ export function buildEnvironment(renderer: WebGLRenderer, scene: Scene): Environ
   scene.fog = new Fog(PALETTE.haze, 45, 300);
   scene.background = PALETTE.haze;
 
-  group.add(hills(330, 40, 3, '#241f29'));
-  group.add(hills(250, 22, 11, '#1b1820'));
+  group.add(hills(330, 44, 3, '#211c26', '#3a2f38'));
+  group.add(hills(250, 24, 11, '#19161d', '#2a2329'));
 
   // Distant town lights, just above the horizon line.
   const townTex = horizonLightsTexture();

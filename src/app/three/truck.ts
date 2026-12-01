@@ -22,25 +22,29 @@ import {
   Shape,
   ShapeGeometry,
   SphereGeometry,
+  SpotLight,
   Texture,
   Vector2,
   Vector3,
+  Vector4,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
-import { beamTexture, radialTexture, rng } from './textures';
+import { radialTexture, rng } from './textures';
 import {
   boxFrontTexture,
   boxRearTexture,
   boxSideTexture,
   bumperArtTexture,
   cabSideTexture,
+  glareTexture,
   hazardStripeTexture,
   plateTexture,
   rimTexture,
   tyreTexture,
   windscreenTexture,
 } from './truck-textures';
+import { weather, weatherContext } from './weather';
 
 /**
  * An Indian medium-duty box truck, modelled on the NSRL Eicher in the
@@ -150,35 +154,6 @@ class Kit {
   }
 }
 
-/**
- * Road dust: darkens and warms a material toward the ground, in world space,
- * so it sits on the truck the way dust does whatever the part's own UVs are.
- */
-function dusty<T extends MeshStandardMaterial>(mat: T, lo: number, hi: number, amount: number, color = '#7d6852'): T {
-  const dust = new Color(color);
-  mat.onBeforeCompile = (shader) => {
-    shader.uniforms['uDust'] = { value: dust };
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying float vDustY;').replace(
-      '#include <project_vertex>',
-      `#include <project_vertex>
-      #ifdef USE_INSTANCING
-        vDustY = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).y;
-      #else
-        vDustY = (modelMatrix * vec4(transformed, 1.0)).y;
-      #endif`,
-    );
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vDustY;\nuniform vec3 uDust;')
-      .replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>
-        diffuseColor.rgb = mix(diffuseColor.rgb, uDust * 0.55, ${amount.toFixed(3)} * (1.0 - smoothstep(${lo.toFixed(3)}, ${hi.toFixed(3)}, vDustY)));`,
-      );
-  };
-  mat.customProgramCacheKey = () => `dust:${lo}:${hi}:${amount}:${color}`;
-  return mat;
-}
-
 /** A flat rounded rectangle centred on the origin, facing +Z, with 0–1 UVs. */
 function roundedRect(w: number, h: number, r: number, segments = 6): ShapeGeometry {
   const s = new Shape();
@@ -262,50 +237,58 @@ function tasselGeometry(seed: number): BufferGeometry {
   return merge(balls);
 }
 
-export function buildTruck(opts: { logo: HTMLImageElement | null; quality: 'full' | 'lite'; anisotropy: number }): Truck {
+export function buildTruck(opts: { logo: HTMLImageElement | null; quality: 'full' | 'lite'; anisotropy: number; laneX: number }): Truck {
   const full = opts.quality === 'full';
   const seg = (hi: number, lo: number) => (full ? hi : lo);
   const group = new Group();
+  group.position.x = opts.laneX;
   const body = new Group(); // sprung mass: everything above the axles
   group.add(body);
   const kit = new Kit();
+  // Body and cab shade what is under them. Without shadow maps (phones) that
+  // occlusion also dims the sun, which would otherwise light the underside.
+  const wx = weatherContext(
+    [new Vector4(BOX.width / 2, BOX.front, BOX.rear, BOX.bottom), new Vector4(CAB.width / 2, -CAB.front, -CAB.back, CAB.floor)],
+    full ? 0 : 0.85,
+  );
+  wx.origin.value.set(opts.laneX, 0, 0);
   const axleKit = new Kit();
 
   // --- Materials -----------------------------------------------------------
   const paintColor = new Color('#923627'); // the rust red of the company's Eicher
-  const paint = dusty(
+  const paint = weather(
     full
-      ? new MeshPhysicalMaterial({ color: paintColor, roughness: 0.36, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.16 })
-      : new MeshStandardMaterial({ color: paintColor, roughness: 0.4, metalness: 0.1 }),
-    0.5,
-    1.9,
-    0.32,
+      ? new MeshPhysicalMaterial({ color: paintColor, roughness: 0.4, metalness: 0.05, clearcoat: 0.8, clearcoatRoughness: 0.22 })
+      : new MeshStandardMaterial({ color: paintColor, roughness: 0.42, metalness: 0.1 }),
+    wx,
+    { dust: 0.34, dustTop: 1.9, runs: 0.4, mottle: 0.16 },
   );
-  const plastic = dusty(new MeshStandardMaterial({ color: '#161718', roughness: 0.6, metalness: 0 }), 0.2, 1.5, 0.18);
-  const plastic2 = dusty(new MeshStandardMaterial({ color: '#141516', roughness: 0.7, metalness: 0, side: DoubleSide }), 0.2, 1.3, 0.14);
-  const chassis = dusty(new MeshStandardMaterial({ color: '#1c1d1e', roughness: 0.78, metalness: 0.3 }), 0.1, 1.4, 0.45);
-  const slat = new MeshStandardMaterial({ color: '#2b2e31', roughness: 0.45, metalness: 0.35 });
-  const alu = new MeshStandardMaterial({ color: '#c4c8cb', roughness: 0.34, metalness: 0.85 });
-  const galv = dusty(new MeshStandardMaterial({ color: '#959a9d', roughness: 0.5, metalness: 0.65 }), 0.1, 1.2, 0.3);
-  const chrome = new MeshStandardMaterial({ color: '#e2e5e8', roughness: 0.1, metalness: 1 });
+  const plastic = weather(new MeshStandardMaterial({ color: '#19191a', roughness: 0.62, metalness: 0 }), wx, { dust: 0.24, dustTop: 1.5, mottle: 0.3 });
+  const plastic2 = weather(new MeshStandardMaterial({ color: '#171718', roughness: 0.7, metalness: 0, side: DoubleSide }), wx, { dust: 0.3, dustTop: 1.3, mottle: 0.3 });
+  const chassis = weather(new MeshStandardMaterial({ color: '#1e1f20', roughness: 0.78, metalness: 0.3 }), wx, { dust: 0.5, dustTop: 1.4, runs: 0.1, mottle: 0.4 });
+  const slat = weather(new MeshStandardMaterial({ color: '#2b2e31', roughness: 0.45, metalness: 0.35 }), wx, { dust: 0.15, mottle: 0.3 });
+  const alu = weather(new MeshStandardMaterial({ color: '#b3b7ba', roughness: 0.55, metalness: 0.7 }), wx, { dust: 0.18, dustTop: 1.5, runs: 0.2, mottle: 0.5 });
+  const galv = weather(new MeshStandardMaterial({ color: '#8f9396', roughness: 0.55, metalness: 0.6 }), wx, { dust: 0.38, dustTop: 1.2, mottle: 0.5 });
+  const chrome = weather(new MeshStandardMaterial({ color: '#d6dadd', roughness: 0.16, metalness: 1 }), wx, { dust: 0.12, dustTop: 1.2, mottle: 0.3 });
   const glass = full
     ? new MeshPhysicalMaterial({ map: windscreenTexture(), roughness: 0.03, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 2.2, reflectivity: 1 })
     : new MeshStandardMaterial({ map: windscreenTexture(), roughness: 0.05, metalness: 0.45, envMapIntensity: 1.6 });
   const sideGlass = full
     ? new MeshPhysicalMaterial({ color: '#0d1215', roughness: 0.03, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 2.2, reflectivity: 1 })
     : new MeshStandardMaterial({ color: '#141a1e', roughness: 0.05, metalness: 0.45, envMapIntensity: 1.6 });
-  const whiteTrim = new MeshStandardMaterial({ color: '#e9e7e1', roughness: 0.4 });
+  const whiteTrim = weather(new MeshStandardMaterial({ color: '#e2e0d9', roughness: 0.45 }), wx, { dust: 0.2, mottle: 0.2 });
   const headlamp = new MeshBasicMaterial({ color: '#fff4dd' });
   const taillamp = new MeshBasicMaterial({ color: '#ff2a1a' });
-  const amber = new MeshBasicMaterial({ color: '#ffae2a' });
+  const markerAmber = new MeshBasicMaterial({ color: new Color('#ffae2a').multiplyScalar(0.7) });
+  const markerRed = new MeshBasicMaterial({ color: new Color('#ff2a1a').multiplyScalar(0.65) });
   const amberLens = new MeshStandardMaterial({ color: '#d98a1c', roughness: 0.15, emissive: '#6a3400', emissiveIntensity: 0.7 });
   const clearLens = new MeshStandardMaterial({ color: '#dcd8cf', roughness: 0.12, metalness: 0.2 });
   const reflYellow = new MeshStandardMaterial({ color: '#f2b705', roughness: 0.35, emissive: '#f2b705', emissiveIntensity: 0.22 });
   const reflRed = new MeshStandardMaterial({ color: '#c8170f', roughness: 0.35, emissive: '#c8170f', emissiveIntensity: 0.3 });
   const tasselMat = new MeshStandardMaterial({ color: '#0c0c0d', roughness: 1 });
-  const plateMat = new MeshStandardMaterial({ map: plateTexture(), roughness: 0.45 });
-  const bumperArt = new MeshStandardMaterial({ map: bumperArtTexture(), roughness: 0.45 });
-  const hazard = dusty(new MeshStandardMaterial({ map: hazardStripeTexture(), roughness: 0.5 }), 0.2, 0.8, 0.3);
+  const plateMat = weather(new MeshStandardMaterial({ map: plateTexture(), roughness: 0.45 }), wx, { dust: 0.2, mottle: 0.2 });
+  const bumperArt = weather(new MeshStandardMaterial({ map: bumperArtTexture(), roughness: 0.45 }), wx, { dust: 0.22, mottle: 0.2 });
+  const hazard = weather(new MeshStandardMaterial({ map: hazardStripeTexture(), roughness: 0.5 }), wx, { dust: 0.35, dustTop: 0.9, mottle: 0.3 });
   const decal = new MeshStandardMaterial({
     map: cabSideTexture(CAB),
     transparent: true,
@@ -458,8 +441,9 @@ export function buildTruck(opts: { logo: HTMLImageElement | null; quality: 'full
   const boxH = BOX.top - BOX.bottom;
   const boxCZ = (BOX.front + BOX.rear) / 2;
   const boxCY = (BOX.top + BOX.bottom) / 2;
-  const panel = (map: Texture) => new MeshStandardMaterial({ color: '#ffffff', map, roughness: 0.5, metalness: 0.05 });
-  const roof = new MeshStandardMaterial({ color: '#cfcdc7', roughness: 0.65, metalness: 0.2 });
+  // The painted panels carry their own dust; here they get gloss variation and occlusion.
+  const panel = (map: Texture) => weather(new MeshStandardMaterial({ color: '#ffffff', map, roughness: 0.5, metalness: 0.05 }), wx, { dust: 0, runs: 0, mottle: 0.22 });
+  const roof = weather(new MeshStandardMaterial({ color: '#c8c6bf', roughness: 0.65, metalness: 0.2 }), wx, { dust: 0.1, mottle: 0.5 });
   const container = new Mesh(new BoxGeometry(BOX.width, boxH, boxLen), [
     panel(boxSideTexture(opts.logo, 'right', opts.anisotropy)), // +X face reads rear → cab
     panel(boxSideTexture(opts.logo, 'left', opts.anisotropy)),
@@ -492,10 +476,10 @@ export function buildTruck(opts: { logo: HTMLImageElement | null; quality: 'full
   // Retro-reflective tape: yellow along the sides, red across the back.
   for (const s of [-1, 1]) {
     for (let z = BOX.front + 0.35; z < BOX.rear - 0.3; z += 0.75) kit.add(new BoxGeometry(0.006, 0.05, 0.46), reflYellow, s * (hw + 0.058), BOX.bottom + 0.08, z);
-    for (const z of [BOX.front + 0.6, boxCZ, BOX.rear - 0.6]) kit.add(new BoxGeometry(0.012, 0.035, 0.08), amber, s * (hw + 0.058), BOX.bottom + 0.145, z);
-    // Clearance lamps at the top corners: amber ahead, red behind.
-    kit.add(new BoxGeometry(0.09, 0.05, 0.03), amber, s * (hw - 0.09), BOX.top - 0.13, BOX.front - 0.02);
-    kit.add(new BoxGeometry(0.09, 0.05, 0.03), taillamp, s * (hw - 0.09), BOX.top - 0.13, BOX.rear + 0.035);
+    for (const z of [BOX.front + 0.6, boxCZ, BOX.rear - 0.6]) kit.add(new BoxGeometry(0.012, 0.035, 0.08), markerAmber, s * (hw + 0.058), BOX.bottom + 0.145, z);
+    // Clearance lamps at the top corners: amber ahead, red behind (dimmer than the tail lamps).
+    kit.add(new BoxGeometry(0.09, 0.05, 0.03), markerAmber, s * (hw - 0.09), BOX.top - 0.13, BOX.front - 0.02);
+    kit.add(new BoxGeometry(0.09, 0.05, 0.03), markerRed, s * (hw - 0.09), BOX.top - 0.13, BOX.rear + 0.035);
   }
   for (let x = -hw + 0.1; x < hw - 0.3; x += 0.5) kit.add(new BoxGeometry(0.4, 0.05, 0.006), reflRed, x + 0.2, BOX.bottom + 0.08, BOX.rear + 0.062);
 
@@ -555,15 +539,14 @@ export function buildTruck(opts: { logo: HTMLImageElement | null; quality: 'full
     [0.27, 0.1],
   ].map(([r, a]) => new Vector2(r, a));
   const tyreTex = tyreTexture();
-  const rubber = dusty(
-    new MeshStandardMaterial({ map: tyreTex, bumpMap: full ? tyreTex : null, bumpScale: 4, roughness: 0.92 }),
-    0,
-    1.1,
-    0.22,
-    '#86705a',
-  );
-  const steel = dusty(new MeshStandardMaterial({ color: '#5c6062', roughness: 0.55, metalness: 0.7, side: DoubleSide }), 0, 1, 0.3);
-  const rimFace = dusty(new MeshStandardMaterial({ map: rimTexture(), roughness: 0.5, metalness: 0.45 }), 0, 1, 0.25);
+  const rubber = weather(new MeshStandardMaterial({ map: tyreTex, bumpMap: full ? tyreTex : null, bumpScale: 4, roughness: 0.92 }), wx, {
+    dust: 0.32,
+    dustTop: 1.1,
+    mottle: 0.25,
+    dustColor: '#8c765c',
+  });
+  const steel = weather(new MeshStandardMaterial({ color: '#5c6062', roughness: 0.55, metalness: 0.7, side: DoubleSide }), wx, { dust: 0.4, dustTop: 1 });
+  const rimFace = weather(new MeshStandardMaterial({ map: rimTexture(), roughness: 0.5, metalness: 0.45 }), wx, { dust: 0.35, dustTop: 1, mottle: 0.3 });
   const toAxle = (g: BufferGeometry) => g.rotateZ(-Math.PI / 2); // Y-axis primitives → axle along X, outer face +X
 
   const nuts: BufferGeometry[] = [toAxle(new CylinderGeometry(0.095, 0.1, 0.09, 18)).translate(0.115, 0, 0)];
@@ -611,34 +594,36 @@ export function buildTruck(opts: { logo: HTMLImageElement | null; quality: 'full
   shadow.position.set(0, 0.012, (zB + BOX.rear) / 2);
   group.add(shadow);
 
-  const beam = new Mesh(
-    new PlaneGeometry(7, 26),
-    new MeshBasicMaterial({ map: beamTexture(), transparent: true, depthWrite: false, blending: 2 /* Additive */ }),
-  );
-  beam.rotation.x = -Math.PI / 2;
-  beam.rotation.z = Math.PI;
-  beam.position.set(0, 0.02, zB - 13);
-  group.add(beam);
+  // Headlamps light the road for real. Each lamp is a focused warm halogen
+  // beam down the lane; a wide, dim spill between them lights the first few
+  // metres and is what the polished wheel tracks reflect back toward a camera
+  // off to the side. Spot lights face forward, so none of it lands on the cab.
+  for (const s of [-1, 1]) {
+    const lamp = new SpotLight('#ffe2b4', full ? 260 : 220, 80, 0.4, 0.8, 1);
+    lamp.position.set(s * 0.84, 1.41, zF - 0.16);
+    lamp.target.position.set(s * 0.55, 0, zF - 16);
+    group.add(lamp, lamp.target);
+  }
+  const spill = new SpotLight('#ffe6c0', full ? 26 : 22, 30, 1.2, 1, 1.6);
+  spill.position.set(0, 1.35, zF - 0.3);
+  spill.target.position.set(0, 0, zF - 6);
+  group.add(spill, spill.target);
 
-  const glowMat = new MeshBasicMaterial({
-    map: radialTexture('rgba(255,240,210,0.95)', 'rgba(255,240,210,0)'),
-    transparent: true,
-    depthWrite: false,
-    blending: 2,
-    side: DoubleSide,
-  });
-  const glows = new InstancedMesh(new PlaneGeometry(1, 1), glowMat, 2);
+  // Glare: a hot core with a quick falloff, as a camera sees a lamp, rather than a broad disc.
+  const glowMat = new MeshBasicMaterial({ map: glareTexture(), transparent: true, depthWrite: false, blending: 2, side: DoubleSide });
+  const glows = new InstancedMesh(new PlaneGeometry(1, 1), glowMat, 4);
   const m4 = new Matrix4();
-  [-0.84, 0.84].forEach((x, i) => {
-    m4.compose(new Vector3(x, 1.41, zF - 0.12), group.quaternion, new Vector3(0.95, 0.6, 1));
+  [-0.8, -0.93, 0.8, 0.93].forEach((x, i) => {
+    const big = i % 2 === 0;
+    m4.compose(new Vector3(x, 1.41, zF - 0.1), group.quaternion, new Vector3(big ? 1.1 : 0.8, big ? 0.62 : 0.46, 1));
     glows.setMatrixAt(i, m4);
   });
   group.add(glows);
 
   const tailGlowMat = glowMat.clone();
-  tailGlowMat.map = radialTexture('rgba(255,60,40,0.9)', 'rgba(255,60,40,0)');
+  tailGlowMat.map = radialTexture('rgba(255,60,40,0.55)', 'rgba(255,60,40,0)');
   for (const s of [-1, 1]) {
-    const tg = new Mesh(new PlaneGeometry(0.8, 0.5), tailGlowMat);
+    const tg = new Mesh(new PlaneGeometry(0.5, 0.32), tailGlowMat);
     tg.position.set(s * 1.0, 1.0, zR + 0.08);
     tg.renderOrder = 2;
     group.add(tg);
