@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CITIES, SERVICES, SITE } from '../core/site.config';
+import { LINKS } from '../core/links';
+import { CITIES, City, SERVICES, SITE } from '../core/site.config';
 import { CtaSectionComponent } from '../shared/cta-section';
 import { HeroComponent } from '../shared/hero';
 import { HistoryComponent } from '../shared/history';
@@ -8,6 +9,22 @@ import { MediaComponent } from '../shared/media';
 import { RevealDirective } from '../shared/reveal.directive';
 import { SectionHeadingComponent } from '../shared/section-heading';
 import { SplitDirective } from '../shared/split.directive';
+
+interface FactLink {
+  text: string;
+  href?: string;
+  external?: boolean;
+  path?: string;
+  query?: Record<string, string>;
+  fragment?: string;
+}
+interface Fact {
+  label: string;
+  value?: string;
+  items?: FactLink[];
+}
+
+const city = (c: City): FactLink => ({ text: c.name, path: '/network', query: { city: c.id }, fragment: 'map' });
 
 @Component({
   selector: 'app-about-page',
@@ -32,9 +49,11 @@ import { SplitDirective } from '../shared/split.directive';
               of the business.
             </p>
             <p>
-              NSRL started in Central India, where Airtel was its first logistics partner. From its head office in
-              Indore it has built a branch network across western, central and northern India and widened its work from
-              carrying goods to managing how they move.
+              NSRL has been in supply chain and logistics management since {{ site.logisticsSince }}. It first took
+              centre stage as {{ site.firstPartner }}’s first logistics partner in Central India. From its
+              <a class="text-link" [href]="links.map" target="_blank" rel="noopener">head office in Indore</a> it has
+              built a <a class="text-link" routerLink="/network">branch network</a> across western, central and
+              northern India and widened its work from carrying goods to managing how they move.
             </p>
           </div>
         </div>
@@ -65,7 +84,23 @@ import { SplitDirective } from '../shared/split.directive';
           @for (f of facts; track f.label) {
             <div>
               <dt>{{ f.label }}</dt>
-              <dd>{{ f.value }}</dd>
+              <dd>
+                @if (f.items) {
+                  <ul class="facts__links">
+                    @for (i of f.items; track i.text) {
+                      <li>
+                        @if (i.href) {
+                          <a class="text-link" [href]="i.href" [attr.target]="i.external ? '_blank' : null" [attr.rel]="i.external ? 'noopener' : null">{{ i.text }}</a>
+                        } @else {
+                          <a class="text-link" [routerLink]="i.path" [queryParams]="i.query" [fragment]="i.fragment">{{ i.text }}</a>
+                        }
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  {{ f.value }}
+                }
+              </dd>
             </div>
           }
         </dl>
@@ -155,6 +190,15 @@ import { SplitDirective } from '../shared/split.directive';
     .values__list dt {
       font-weight: 700;
     }
+    .facts__links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.25rem;
+    }
+    .facts__links a {
+      display: inline-block;
+      padding-block: 0.2rem;
+    }
     @media (min-width: 40rem) {
       .facts > div,
       .values__list > div {
@@ -229,13 +273,25 @@ import { SplitDirective } from '../shared/split.directive';
 export class AboutPage {
   protected readonly site = SITE;
   protected readonly services = SERVICES;
-  protected readonly facts = [
+  protected readonly links = LINKS;
+  /** Company particulars; every contact detail, place and service is a link. */
+  protected readonly facts: Fact[] = [
     { label: 'Company name', value: SITE.name },
     { label: 'Brand', value: SITE.brand },
     { label: 'Business', value: SITE.business },
-    { label: 'Head office', value: SITE.address.lines.join(', ') },
-    { label: 'Branches', value: CITIES.filter((c) => c.branch && !c.headOffice).map((c) => c.name).join(', ') },
-    { label: 'Cities served', value: CITIES.filter((c) => c.served).map((c) => c.name).join(', ') },
+    { label: 'In logistics since', value: String(SITE.logisticsSince) },
+    {
+      label: 'Head office',
+      items: [
+        { text: SITE.address.lines.join(', '), href: LINKS.map, external: true },
+        { text: 'Get directions', href: LINKS.directions, external: true },
+      ],
+    },
+    { label: 'Phone', items: SITE.phones.map((p) => ({ text: p.display, href: LINKS.tel(p.tel) })) },
+    { label: 'Email', items: [{ text: SITE.email, href: LINKS.mail('Enquiry from nsrl.in') }] },
+    { label: 'Branches', items: CITIES.filter((c) => c.branch && !c.headOffice).map(city) },
+    { label: 'Cities served', items: CITIES.filter((c) => c.served).map(city) },
+    { label: 'Services', items: SERVICES.map((s) => ({ text: s.name, path: '/services', fragment: s.id })) },
     ...SITE.ownership,
   ];
   /** Draft wording written for this site. It makes no factual claim but needs the company's approval. */

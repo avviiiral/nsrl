@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { LINKS } from '../core/links';
 import { CITIES } from '../core/site.config';
 import { CtaSectionComponent } from '../shared/cta-section';
 import { HeroComponent } from '../shared/hero';
@@ -8,7 +10,7 @@ import { SectionHeadingComponent } from '../shared/section-heading';
 
 @Component({
   selector: 'app-network-page',
-  imports: [HeroComponent, NetworkSectionComponent, SectionHeadingComponent, CtaSectionComponent, RevealDirective],
+  imports: [RouterLink, HeroComponent, NetworkSectionComponent, SectionHeadingComponent, CtaSectionComponent, RevealDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-hero
@@ -17,7 +19,7 @@ import { SectionHeadingComponent } from '../shared/section-heading';
       lead="Where NSRL has its own offices, and the cities it serves."
     />
 
-    <section class="section section--asphalt on-dark">
+    <section id="map" class="section section--asphalt on-dark">
       <div class="wrap stack" style="--stack: 2.5rem">
         <app-section-heading
           title="Explore the network"
@@ -37,9 +39,9 @@ import { SectionHeadingComponent } from '../shared/section-heading';
           <ul class="names">
             @for (c of offices; track c.id) {
               <li>
-                {{ c.name }}
+                <a class="names__link" routerLink="/network" [queryParams]="{ city: c.id }" fragment="map">{{ c.name }}</a>
                 @if (c.headOffice) {
-                  <span class="tag">Head office</span>
+                  <a class="tag" [href]="links.map" target="_blank" rel="noopener">Head office · map</a>
                 }
               </li>
             }
@@ -50,7 +52,9 @@ import { SectionHeadingComponent } from '../shared/section-heading';
           <p class="muted lists__note">Commercial centres NSRL moves goods to and from.</p>
           <ul class="names">
             @for (c of served; track c.id) {
-              <li>{{ c.name }}</li>
+              <li>
+                <a class="names__link" routerLink="/network" [queryParams]="{ city: c.id }" fragment="map">{{ c.name }}</a>
+              </li>
             }
           </ul>
         </div>
@@ -82,7 +86,23 @@ import { SectionHeadingComponent } from '../shared/section-heading';
     .names li:first-child {
       border-top-width: 2px;
     }
+    .names__link {
+      flex: 1;
+      padding-block: 0.2rem;
+      text-decoration: none;
+      background: linear-gradient(var(--signal), var(--signal)) left bottom / 0 3px no-repeat;
+      transition: background-size 0.3s var(--ease);
+    }
+    .names__link:hover,
+    .names__link:focus-visible {
+      background-size: 100% 3px;
+    }
+    .names__link::after {
+      content: ' →';
+      opacity: 0.35;
+    }
     .tag {
+      text-decoration: none;
       padding: 0.25rem 0.6rem;
       background: var(--red);
       color: var(--paper);
@@ -96,6 +116,7 @@ import { SectionHeadingComponent } from '../shared/section-heading';
   `,
 })
 export class NetworkPage {
+  protected readonly links = LINKS;
   protected readonly offices = CITIES.filter((c) => c.branch);
   protected readonly served = CITIES.filter((c) => c.served);
 }

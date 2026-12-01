@@ -2,7 +2,8 @@
  * Single source of truth for company facts and content slots.
  *
  * Every value here was checked against the live nsrl.in site on 21 Nov 2026
- * (see REDESIGN-REPORT.md for the audit and the discrepancies it found).
+ * (see REDESIGN-REPORT.md for the audit and the discrepancies it found); the
+ * homepage was checked again on 1 Dec 2026 and still matches.
  * Slots set to `null` are waiting on the client — the UI hides or falls back
  * gracefully; nothing is invented to fill them.
  */
@@ -41,6 +42,17 @@ export const SITE = {
   brand: 'NSRL',
   tagline: 'Trucking value since 1994',
   business: 'Supply chain and logistics management, transportation and third-party logistics (3PL).',
+  /** nsrl.in: "NSRL has been in Supply Chain & Logistics Management since 1993." */
+  logisticsSince: 1993,
+  /**
+   * nsrl.in's homepage heading reads "30 years of Experience" (its body copy also says
+   * "over 31 years"), so the site states 30+ and no more.
+   */
+  experienceYears: 30,
+  /** nsrl.in: "Airtel's first logistics partner in Central India 2 decades ago." */
+  firstPartner: 'Airtel',
+  /** nsrl.in footer: "© Copyright & trademark owned by North South Roadlines". */
+  rights: 'Copyright and trademark owned by North South Roadlines.',
 
   /**
    * The original logo from nsrl.in (/public/brand/nsrl-logo.png), resampled to WebP for

@@ -40,7 +40,7 @@
       <h2 id="hero-network" class="chapter__title">Head office in Indore. Branches in seven cities.</h2>
       <ul class="chapter__cities">
         @for (c of branches; track c.id) {
-          <li>{{ c.name }}</li>
+          <li><a routerLink="/network" [queryParams]="{ city: c.id }" fragment="map">{{ c.name }}</a></li>
         }
       </ul>
       <a class="go" routerLink="/network">Explore the network</a>

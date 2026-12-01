@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DOCUMENT, DestroyRef, PLATFORM_ID, 
 import { isPlatformBrowser } from '@angular/common';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
+import { LINKS } from '../core/links';
 import { SITE } from '../core/site.config';
 import { NavigationComponent } from './navigation';
 
@@ -24,6 +25,7 @@ import { NavigationComponent } from './navigation';
 })
 export class HeaderComponent {
   protected readonly site = SITE;
+  protected readonly links = LINKS;
   protected readonly phone = SITE.phones[0];
   protected readonly open = signal(false);
   /** Prerendered pages all open on a dark hero, so start transparent. */

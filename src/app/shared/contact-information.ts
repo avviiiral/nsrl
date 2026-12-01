@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { LINKS } from '../core/links';
 import { SITE } from '../core/site.config';
 
 @Component({
@@ -9,26 +10,38 @@ import { SITE } from '../core/site.config';
       <div>
         <dt>Head office</dt>
         <dd>
-          <address>
-            {{ site.name }}<br />
-            @for (line of site.address.lines; track line) {
-              {{ line }}<br />
-            }
-          </address>
+          <a class="contact__place" [href]="links.map" target="_blank" rel="noopener" aria-label="Open the head office in Google Maps">
+            <address>
+              {{ site.name }}<br />
+              @for (line of site.address.lines; track line) {
+                {{ line }}<br />
+              }
+            </address>
+          </a>
+          <p class="contact__actions">
+            <a class="text-link" [href]="links.directions" target="_blank" rel="noopener">Get directions</a>
+            <a class="text-link" [href]="links.map" target="_blank" rel="noopener">Open in Google Maps</a>
+          </p>
         </dd>
       </div>
       <div>
         <dt>Phone</dt>
         <dd>
           @for (p of site.phones; track p.tel) {
-            <a class="contact__big" [href]="'tel:' + p.tel">{{ p.display }}</a>
+            <a class="contact__big" [href]="links.tel(p.tel)" [attr.aria-label]="'Call ' + p.display">{{ p.display }}</a>
           }
         </dd>
       </div>
       <div>
         <dt>Email</dt>
         <dd>
-          <a class="contact__big contact__email" [href]="'mailto:' + site.email">{{ site.email }}</a>
+          <a class="contact__big contact__email" [href]="links.mail('Enquiry from nsrl.in')">{{ site.email }}</a>
+        </dd>
+      </div>
+      <div>
+        <dt>Save our details</dt>
+        <dd>
+          <a class="text-link" [href]="links.contactCard" [attr.download]="links.contactCardName">Add NSRL to your phone’s contacts</a>
         </dd>
       </div>
       @if (site.whatsappNumber; as wa) {
@@ -54,6 +67,25 @@ import { SITE } from '../core/site.config';
     address {
       font-style: normal;
     }
+    .contact__place {
+      display: block;
+      width: fit-content;
+      text-decoration: none;
+      color: inherit;
+    }
+    .contact__place:hover address,
+    .contact__place:focus-visible address {
+      text-decoration: underline;
+      text-decoration-color: var(--signal);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.25em;
+    }
+    .contact__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1.25rem;
+      margin-top: 0.6rem;
+    }
     .contact__big {
       display: block;
       width: fit-content;
@@ -78,4 +110,5 @@ import { SITE } from '../core/site.config';
 })
 export class ContactInformationComponent {
   protected readonly site = SITE;
+  protected readonly links = LINKS;
 }

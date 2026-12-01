@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { SITE } from '../core/site.config';
+import { LINKS } from '../core/links';
 import { ContactInformationComponent } from '../shared/contact-information';
 import { CtaSectionComponent } from '../shared/cta-section';
 import { HeroComponent } from '../shared/hero';
@@ -28,8 +28,9 @@ import { HeroComponent } from '../shared/hero';
             referrerpolicy="no-referrer-when-downgrade"
             allowfullscreen
           ></iframe>
-          <p class="small">
-            <a class="text-link" [href]="mapLink" target="_blank" rel="noopener">Open in Google Maps</a>
+          <p class="small map__links">
+            <a class="text-link" [href]="links.directions" target="_blank" rel="noopener">Get directions</a>
+            <a class="text-link" [href]="links.map" target="_blank" rel="noopener">Open in Google Maps</a>
           </p>
         </div>
       </div>
@@ -51,15 +52,15 @@ import { HeroComponent } from '../shared/hero';
         0 0 0 1px rgb(21 25 27 / 0.12),
         var(--depth-shadow);
     }
-    .map p {
+    .map__links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1.5rem;
       margin-top: 0.75rem;
     }
   `,
 })
 export class ContactPage {
-  private readonly query = encodeURIComponent(SITE.address.mapQuery);
-  protected readonly mapUrl = inject(DomSanitizer).bypassSecurityTrustResourceUrl(
-    `https://www.google.com/maps?q=${this.query}&output=embed`,
-  );
-  protected readonly mapLink = `https://www.google.com/maps/search/?api=1&query=${this.query}`;
+  protected readonly links = LINKS;
+  protected readonly mapUrl = inject(DomSanitizer).bypassSecurityTrustResourceUrl(LINKS.mapEmbed);
 }

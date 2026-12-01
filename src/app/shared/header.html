@@ -41,7 +41,7 @@
     <div class="panel__foot">
       <a class="btn btn--red" routerLink="/enquiry" (click)="close()">Request an enquiry</a>
       <a class="btn btn--ghost" [href]="'tel:' + phone.tel">Call {{ phone.display }}</a>
-      <p class="panel__address small">{{ site.address.lines.join(', ') }}</p>
+      <a class="panel__address small" [href]="links.map" target="_blank" rel="noopener" (click)="close()">{{ site.address.lines.join(', ') }}</a>
     </div>
   </div>
 </div>

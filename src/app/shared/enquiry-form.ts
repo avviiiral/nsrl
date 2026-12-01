@@ -4,7 +4,7 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Va
 import { ActivatedRoute } from '@angular/router';
 import { AnalyticsService } from '../core/analytics.service';
 import { EnquiryError, EnquiryService } from '../core/enquiry.service';
-import { SERVICES, SITE } from '../core/site.config';
+import { CITIES, SERVICES, SITE } from '../core/site.config';
 import { LoadingStateComponent } from './loading-state';
 
 /** Indian mobile: optional +91 / 91 / 0 prefix, then ten digits starting 6–9. Spaces and hyphens allowed. */
@@ -370,10 +370,15 @@ export class EnquiryFormComponent {
   });
 
   constructor() {
-    // /enquiry?service=3pl arrives with the service already chosen.
-    const requested = inject(ActivatedRoute).snapshot.queryParamMap.get('service');
-    const match = SERVICES.find((s) => s.id === requested);
+    // /enquiry?service=3pl arrives with the service already chosen; ?pickup=Pune or
+    // ?delivery=Pune (from the network map) with that city filled in. Only known names are accepted.
+    const query = inject(ActivatedRoute).snapshot.queryParamMap;
+    const match = SERVICES.find((s) => s.id === query.get('service'));
     if (match) this.form.controls.service.setValue(match.name);
+    for (const key of ['pickup', 'delivery'] as const) {
+      const city = CITIES.find((c) => c.name.toLowerCase() === query.get(key)?.toLowerCase());
+      if (city) this.form.controls[key].setValue(city.name);
+    }
 
     const required = ['name', 'company', 'email', 'phone', 'service', 'pickup', 'delivery', 'message'] as const;
     const count = () => required.filter((k) => this.form.controls[k].valid).length;

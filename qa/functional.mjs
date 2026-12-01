@@ -86,7 +86,10 @@ try {
   check('service CTA preselects service', (await page.locator('#f-service').inputValue()).includes('3PL'));
   await page.goto(B + '/contact');
   check('click-to-call links', (await page.locator('app-contact-information a[href^="tel:+91"]').count()) === 3);
-  check('click-to-email link', (await page.locator('app-contact-information a[href="mailto:northsouthrl@gmail.com"]').count()) === 1);
+  check('click-to-email link', (await page.locator('app-contact-information a[href^="mailto:northsouthrl@gmail.com"]').count()) === 1);
+  check('address opens Google Maps', (await page.locator('app-contact-information a[href^="https://www.google.com/maps/search/"]').count()) >= 2);
+  check('get directions link', (await page.locator('app-contact-information a[href^="https://www.google.com/maps/dir/"]').count()) === 1);
+  check('save-contact card', ((await page.locator('app-contact-information a[download]').getAttribute('href')) ?? '').startsWith('data:text/vcard'));
   check('map iframe present', (await page.locator('iframe[src*="google.com/maps"]').count()) === 1);
   await page.goto(B + '/no-such-page');
   check('unknown route shows not-found page', (await page.locator('h1').innerText()).includes('does not go anywhere'));

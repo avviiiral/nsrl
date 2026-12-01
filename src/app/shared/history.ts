@@ -5,8 +5,9 @@ import { MotionService } from '../core/motion';
 /**
  * The company's history as three stops along a road. As the section scrolls
  * through the viewport the road draws itself and a truck marker drives to
- * each stop in turn. Stops carry no dates: the live site quotes both 1993 and
- * 1994, so no founding year is asserted here beyond the tagline.
+ * each stop in turn. No founding year is asserted: nsrl.in says NSRL has been
+ * in supply chain and logistics management since 1993, and its tagline says
+ * "since 1994"; the first stop quotes the 1993 statement as worded there.
  */
 @Component({
   selector: 'app-history',
@@ -37,7 +38,7 @@ export class HistoryComponent {
   protected readonly stops = [
     {
       title: 'It starts in Central India',
-      text: 'NSRL begins work in supply chain and logistics management. Airtel is its first logistics partner in the region.',
+      text: 'Since 1993, NSRL has worked in supply chain and logistics management. It first took centre stage as Airtel’s first logistics partner in Central India.',
     },
     {
       title: 'Indore becomes the hub',
