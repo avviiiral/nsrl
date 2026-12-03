@@ -29,7 +29,6 @@ import { NAV, SERVICES, SITE } from '../core/site.config';
         <nav aria-label="Footer">
           <h2 class="footer__h">Company</h2>
           <ul>
-            <li><a routerLink="/">Home</a></li>
             @for (item of nav; track item.path) {
               <li>
                 <a [routerLink]="item.path">{{ item.label }}</a>

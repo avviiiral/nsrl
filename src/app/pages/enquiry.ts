@@ -13,6 +13,7 @@ import { HeroComponent } from '../shared/hero';
       eyebrow="Enquiry"
       title="Request an enquiry."
       lead="Tell us what needs to move. Every field helps us give you a useful answer the first time."
+      [shot]="0.42"
     />
 
     <section class="section section--concrete">

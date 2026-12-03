@@ -204,6 +204,7 @@ export const IMAGES: Record<ImageKey, Photo | null> = {
 };
 
 export const NAV = [
+  { label: 'Home', path: '/' },
   { label: 'About', path: '/about' },
   { label: 'Services', path: '/services' },
   { label: 'Network', path: '/network' },

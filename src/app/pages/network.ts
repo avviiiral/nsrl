@@ -17,6 +17,7 @@ import { SectionHeadingComponent } from '../shared/section-heading';
       eyebrow="Our network"
       title="Indore at the centre, branches in seven cities."
       lead="Where NSRL has its own offices, and the cities it serves."
+      [shot]="1"
     />
 
     <section id="map" class="section section--asphalt on-dark">

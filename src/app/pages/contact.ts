@@ -14,6 +14,7 @@ import { HeroComponent } from '../shared/hero';
       eyebrow="Contact"
       title="Contact the head office in Indore."
       lead="Call, email or visit. For a quotation, the enquiry form gets the right details to the team fastest."
+      [shot]="0.2"
     />
 
     <section class="section">

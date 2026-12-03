@@ -14,6 +14,7 @@ import { ServiceSectionComponent } from '../shared/service-section';
       eyebrow="Our services"
       title="Transport, supply chain and 3PL."
       lead="Three services from one operator. Take one, or let NSRL run them together."
+      [shot]="0.34"
     />
 
     <nav class="jump" aria-label="Services on this page">

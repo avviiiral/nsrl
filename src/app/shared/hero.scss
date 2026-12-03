@@ -26,58 +26,26 @@
   mask-image: linear-gradient(225deg, #000 0%, transparent 70%);
 }
 
-/* A carriageway laid on a plane in genuine CSS 3D, receding to a horizon at the upper right. */
-.scene__road {
+/* The NSRL truck on the highway, shared with the homepage opening. */
+.scene__stage {
   position: absolute;
   inset: 0;
-  perspective: 34rem;
-  perspective-origin: 74% 12%;
-  mask-image: linear-gradient(90deg, transparent 40%, #000 66%);
 }
-.scene__road::after {
-  /* Haze where the road meets the horizon. */
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 42%;
-  background: linear-gradient(180deg, var(--asphalt) 20%, transparent);
-}
-.scene__plane {
-  position: absolute;
-  left: 74%;
-  bottom: -6%;
-  width: 40rem;
-  height: 340%;
-  translate: -50% 0;
-  transform-origin: 50% 100%;
-  transform: rotateX(78deg) rotateZ(14deg);
-  overflow: hidden;
-  background:
-    linear-gradient(90deg, transparent 8%, rgb(233 231 225 / 0.92) 8% 9.5%, transparent 9.5% 90.5%, rgb(233 231 225 / 0.92) 90.5% 92%, transparent 92%),
-    linear-gradient(90deg, transparent 0 8%, #20252a 8% 92%, transparent 92%);
-}
-/* Centre line on its own layer, looped with a transform (no repaint). */
-.scene__plane::before {
-  content: '';
-  position: absolute;
-  inset: -7rem 0 0;
-  background: linear-gradient(#f6b900 0 42%, transparent 42%) 50% 0 / 1.6% 7rem repeat-y;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .scene__plane::before {
-    animation: plane-run 1.1s linear infinite;
+/* Below the side-by-side layout the scene frames the truck in the top of a
+   full-screen view, as on the homepage. Render it at that height and let the
+   opening crop the road beneath, so the whole truck stays in shot; shade the
+   lower part so the copy reads. */
+@media (max-width: 63.99rem) {
+  .scene__stage {
+    bottom: auto;
+    height: max(100%, 100svh);
   }
-}
-@keyframes plane-run {
-  to {
-    transform: translateY(7rem);
-  }
-}
-@media (max-width: 47.99rem) {
-  .scene__road {
-    perspective-origin: 80% 8%;
-    mask-image: linear-gradient(180deg, transparent 0%, #000 30%, transparent 75%);
-    opacity: 0.55;
+  .scene:has(.scene__stage)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(0deg, rgb(10 12 14 / 0.9) 0%, rgb(10 12 14 / 0.62) 38%, transparent 62%);
   }
 }
 

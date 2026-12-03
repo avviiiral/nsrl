@@ -35,6 +35,7 @@ const city = (c: City): FactLink => ({ text: c.name, path: '/network', query: { 
       eyebrow="About NSRL"
       title="A road logistics company from Indore."
       lead="North South Roadlines, known as NSRL, moves goods for Indian businesses and manages the logistics around them."
+      [shot]="0"
     />
 
     <section class="section">
