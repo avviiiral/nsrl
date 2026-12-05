@@ -71,7 +71,7 @@ valid-field ticks, a red focus rule per cell. Validation and submission logic un
 
 | Effect | How |
 | --- | --- |
-| Highway hero | Three.js scene: procedural medium-duty truck (red cab, white container with the original logo drawn onto the livery), scrolling asphalt and centre line, instanced kilometre stones, delineators, street lights, oncoming headlamps, dusk sky shader, hills, fog, PMREM reflections |
+| Highway hero | Three.js scene: procedural medium-duty truck (red cab, white container with the original logo drawn onto the livery), scrolling asphalt and centre line, instanced kilometre stones, delineators, street lights, oncoming headlamps, clouded dusk sky shader, hills, haze that glows toward the sun, procedural farmland, whitewashed avenue and field trees (leaf cards), PMREM reflections |
 | Scroll camera | Four camera shots on Catmull-Rom curves driven by native scroll through three hero chapters; eased, never scroll-jacked |
 | Pointer parallax | Camera drift on fine pointers only |
 | Framing | View offset keeps the truck beside the copy on desktop and above it on phones |

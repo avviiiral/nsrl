@@ -221,3 +221,24 @@ export function horizonLightsTexture(): CanvasTexture {
 export function disposeTexture(t: Texture | null | undefined): void {
   t?.dispose();
 }
+
+/**
+ * A spray of small leaves on a transparent ground, in greys so each crown can
+ * tint it, densest in the middle with a ragged edge. Tree crowns are built
+ * from crossed cards of it, which gives them a leafy outline at any distance.
+ */
+export function leafTexture(): CanvasTexture {
+  const [c, g] = canvas(256, 256);
+  const rand = rng(41);
+  for (let i = 0; i < 1100; i++) {
+    const a = rand() * Math.PI * 2;
+    const r = Math.pow(rand(), 0.7) * 122;
+    const len = 4 + rand() * 8;
+    const v = 110 + Math.floor(rand() * 145);
+    g.fillStyle = `rgb(${v},${v},${v})`;
+    g.beginPath();
+    g.ellipse(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, len, len * 0.36, rand() * Math.PI, 0, Math.PI * 2);
+    g.fill();
+  }
+  return texture(c);
+}
