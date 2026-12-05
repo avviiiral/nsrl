@@ -10,6 +10,8 @@ import { canvas, rng, texture } from './textures';
  */
 
 const FONT = "'Archivo Variable', 'Archivo', system-ui, sans-serif";
+/** Radians a 0.49 m wheel turns at ~16 m/s while a 1/120 s shutter is open: tread and wheel holes are drawn smeared by it. */
+const SHUTTER_TURN = 0.26;
 const BRAND_RED = '#de2a1b';
 const BODY_WHITE = '#efeee8';
 
@@ -285,26 +287,33 @@ export function tyreTexture(): CanvasTexture {
   const [c, g] = canvas(1024, 128);
   const W = c.width;
   const H = c.height;
-  g.fillStyle = '#262627';
+  g.fillStyle = '#1c1c1d';
   g.fillRect(0, 0, W, H);
   // Sidewall rings.
-  g.fillStyle = '#2f2f30';
+  g.fillStyle = '#242425';
   g.fillRect(0, 10, W, 4);
   g.fillRect(0, H - 14, W, 4);
   // Crown: v 0.36–0.64 of the profile.
   const top = Math.round(H * 0.36);
   const bot = Math.round(H * 0.64);
-  g.fillStyle = '#3a3a3b';
+  g.fillStyle = '#2b2b2c';
   g.fillRect(0, top, W, bot - top);
   const lugs = 56;
   const lw = W / lugs;
-  g.fillStyle = '#0c0c0d';
+  const [lc, lg] = canvas(W, H);
+  lg.fillStyle = '#0c0c0d';
   for (let i = 0; i < lugs; i++) {
     const x = i * lw;
     // Transverse grooves, offset either side of a zig-zag centre rib.
-    g.fillRect(x, top, lw * 0.28, (bot - top) * 0.42);
-    g.fillRect(x + lw * 0.5, bot - (bot - top) * 0.42, lw * 0.28, (bot - top) * 0.42);
+    lg.fillRect(x, top, lw * 0.28, (bot - top) * 0.42);
+    lg.fillRect(x + lw * 0.5, bot - (bot - top) * 0.42, lw * 0.28, (bot - top) * 0.42);
   }
+  // Laid down smeared round the tyre (and across the wrap), as the moving wheel is on camera.
+  const smear = (SHUTTER_TURN / (Math.PI * 2)) * W;
+  g.globalAlpha = 0.16;
+  for (let k = 0; k < 8; k++) for (const wrap of [0, -W]) g.drawImage(lc, wrap + (k / 7) * smear, 0);
+  g.globalAlpha = 1;
+  g.fillStyle = '#0c0c0d';
   // Circumferential groove.
   g.fillRect(0, (top + bot) / 2 - 2, W, 4);
   const t = texture(c, false);
@@ -324,21 +333,18 @@ export function rimTexture(): CanvasTexture {
   face.addColorStop(1, '#6e7273');
   g.fillStyle = face;
   g.fillRect(0, 0, 256, 256);
-  // Hand holes.
+  // Hand holes, smeared along the turn as the moving wheel is on camera.
+  g.fillStyle = '#121314';
+  g.globalAlpha = 0.28;
   for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-    g.save();
-    g.translate(C + Math.cos(a) * 80, C + Math.sin(a) * 80);
-    g.rotate(a);
-    g.fillStyle = '#121314';
-    g.beginPath();
-    g.ellipse(0, 0, 13, 19, 0, 0, Math.PI * 2);
-    g.fill();
-    g.strokeStyle = 'rgba(255,255,255,0.35)';
-    g.lineWidth = 2;
-    g.stroke();
-    g.restore();
+    for (let k = 0; k < 7; k++) {
+      const a = (i / 8) * Math.PI * 2 + Math.PI / 8 + (k / 6 - 0.5) * SHUTTER_TURN;
+      g.beginPath();
+      g.ellipse(C + Math.cos(a) * 80, C + Math.sin(a) * 80, 13, 19, a, 0, Math.PI * 2);
+      g.fill();
+    }
   }
+  g.globalAlpha = 1;
   // Raised centre ring and bore.
   g.strokeStyle = 'rgba(0,0,0,0.35)';
   g.lineWidth = 3;
@@ -487,7 +493,7 @@ export function cabSideTexture(cab: { back: number; front: number; floor: number
   g.clearRect(0, 0, W, H);
 
   // Door: rear edge vertical, front edge following the A-pillar rake.
-  const rake = (y: number) => cab.front - 0.1 - Math.max(0, y - 2.02) * 0.3;
+  const rake = (y: number) => cab.front - 0.18 - Math.max(0, y - 2.02) * 0.3; // clear of the rounded corner
   g.strokeStyle = 'rgba(12,6,4,0.8)';
   g.lineWidth = 3;
   g.beginPath();
@@ -549,4 +555,50 @@ export function glareTexture(): CanvasTexture {
   g.fillStyle = grad;
   g.fillRect(0, 0, 256, 256);
   return texture(c);
+}
+
+/**
+ * Height map for the body sides, laid out like boxSideTexture: raised posts
+ * under each panel joint with a rivet line, sheets that bow a little between
+ * them (oil-canning), and a seam above the base band. Used as a bump map, so
+ * the low sun and the sky pick out the relief instead of it being painted on.
+ */
+export function boxSideBumpTexture(): CanvasTexture {
+  const [c, g] = canvas(1024, 454);
+  const W = c.width;
+  const H = c.height;
+  const posts = 8;
+  const pw = W / posts;
+  for (let i = 0; i < posts; i++) {
+    // Each sheet bows outward a little in the middle.
+    const sheet = g.createLinearGradient(i * pw, 0, (i + 1) * pw, 0);
+    sheet.addColorStop(0, 'rgb(112,112,112)');
+    sheet.addColorStop(0.5, 'rgb(136,136,136)');
+    sheet.addColorStop(1, 'rgb(112,112,112)');
+    g.fillStyle = sheet;
+    g.fillRect(i * pw, 0, pw, H);
+  }
+  for (let i = 1; i < posts; i++) {
+    const x = i * pw;
+    const post = g.createLinearGradient(x - 9, 0, x + 9, 0);
+    post.addColorStop(0, 'rgb(112,112,112)');
+    post.addColorStop(0.3, 'rgb(200,200,200)');
+    post.addColorStop(0.7, 'rgb(200,200,200)');
+    post.addColorStop(1, 'rgb(112,112,112)');
+    g.fillStyle = post;
+    g.fillRect(x - 9, 0, 18, H);
+    g.fillStyle = 'rgb(240,240,240)';
+    for (let y = 20; y < H - 20; y += 17) {
+      g.beginPath();
+      g.arc(x - 4, y, 1.6, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  // Seam where the sheets lap over the base band (0.5 m up from the bottom).
+  const seam = H - (0.5 / 2.8) * H;
+  g.fillStyle = 'rgb(70,70,70)';
+  g.fillRect(0, seam - 2, W, 3);
+  g.fillStyle = 'rgb(180,180,180)';
+  g.fillRect(0, seam + 1, W, 2);
+  return texture(c, false);
 }
