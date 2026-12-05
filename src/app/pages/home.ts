@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CITIES, IMAGES, SERVICES } from '../core/site.config';
+import { LINKS } from '../core/links';
+import { CITIES, IMAGES, SERVICES, SITE } from '../core/site.config';
 import { ClientLogoSectionComponent } from '../shared/client-logo-section';
 import { CountUpDirective } from '../shared/count-up.directive';
 import { CtaSectionComponent } from '../shared/cta-section';
@@ -40,13 +41,18 @@ import { WhyRoadComponent } from '../shared/why-road';
           <h2 id="intro-title" appSplit>A logistics company built on the road out of Indore.</h2>
           <div class="prose">
             <p>
-              North South Roadlines works in supply chain and logistics management, transportation and third-party
-              logistics. The company is headquartered in Indore, with branches in Ahmedabad, Pune, Mumbai, Gurgaon,
-              Chandigarh, Raipur and Bhopal.
+              North South Roadlines has worked in supply chain and logistics management since {{ site.logisticsSince }},
+              alongside transportation and third-party logistics. The company is headquartered in
+              <a class="text-link" [href]="links.map" target="_blank" rel="noopener">Dewas Naka, Indore</a>, with
+              branches in
+              @for (c of branches; track c.id; let last = $last; let i = $index) {
+                @if (last) { and }<a class="text-link" routerLink="/network" [queryParams]="{ city: c.id }" fragment="map">{{ c.name }}</a
+                >@if (!last && i < branches.length - 2) {, }
+              }.
             </p>
             <p>
-              It began in Central India, where Airtel was its first logistics partner, and has grown from trucking into
-              3PL.
+              It first took centre stage as {{ site.firstPartner }}’s first logistics partner in Central India, and has
+              grown from trucking into 3PL.
             </p>
           </div>
           <a class="go" routerLink="/about">Read the company story</a>
@@ -72,13 +78,18 @@ import { WhyRoadComponent } from '../shared/why-road';
         }
       </div>
 
-      <!-- Counts of the verified lists above; no other figures are claimed. -->
+      <!-- The experience nsrl.in states, and counts of the verified lists above; nothing else is claimed. -->
       <dl class="wrap figures">
         @for (f of figures; track f.label) {
           <div class="figure" appReveal>
             <dt>{{ f.label }}</dt>
-            <dd><span class="figure__n" [appCountUp]="f.value">{{ f.value }}</span></dd>
-            <dd class="figure__note">{{ f.note }}</dd>
+            <dd class="figure__value">
+              <span class="figure__n" [appCountUp]="f.value">{{ f.value }}</span>
+              @if (f.suffix) {
+                <span class="figure__n">{{ f.suffix }}</span>
+              }
+            </dd>
+            <dd class="figure__note"><a [routerLink]="f.link">{{ f.note }}</a></dd>
           </div>
         }
       </dl>
@@ -219,6 +230,23 @@ import { WhyRoadComponent } from '../shared/why-road';
       color: var(--red);
       font-variant-numeric: tabular-nums;
     }
+    .figure__value {
+      display: flex;
+      align-items: baseline;
+    }
+    .figure__note a {
+      display: inline-block;
+      padding-block: 0.3rem;
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-color: rgb(21 25 27 / 0.25);
+      text-underline-offset: 0.25em;
+    }
+    .figure__note a:hover,
+    .figure__note a:focus-visible {
+      color: var(--ink);
+      text-decoration-color: var(--red);
+    }
     .figure__note {
       order: 3;
       margin-top: 0.25rem;
@@ -262,10 +290,13 @@ import { WhyRoadComponent } from '../shared/why-road';
 export class HomePage {
   protected readonly services = SERVICES;
   protected readonly photo = IMAGES.intro;
+  protected readonly site = SITE;
+  protected readonly links = LINKS;
+  protected readonly branches = CITIES.filter((c) => c.branch && !c.headOffice);
   protected readonly figures = [
-    { value: 1, label: 'Head office', note: 'Dewas Naka, Indore' },
-    { value: CITIES.filter((c) => c.branch && !c.headOffice).length, label: 'Branch cities', note: 'West, central and north India' },
-    { value: CITIES.filter((c) => c.served).length, label: 'Cities served', note: 'Listed on nsrl.in' },
-    { value: SERVICES.length, label: 'Services', note: 'Transport, supply chain, 3PL' },
+    { value: SITE.experienceYears, suffix: '+', label: 'Years of experience', note: `In logistics since ${SITE.logisticsSince}`, link: '/about' },
+    { value: this.branches.length, suffix: '', label: 'Branch cities', note: 'West, central and north India', link: '/network' },
+    { value: CITIES.filter((c) => c.served).length, suffix: '', label: 'Cities served', note: 'See them on the map', link: '/network' },
+    { value: SERVICES.length, suffix: '', label: 'Services', note: 'Transport, supply chain, 3PL', link: '/services' },
   ];
 }

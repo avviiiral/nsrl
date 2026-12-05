@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { LINKS } from '../core/links';
 import { SITE } from '../core/site.config';
 import { EnquiryFormComponent } from '../shared/enquiry-form';
 import { HeroComponent } from '../shared/hero';
@@ -12,6 +13,7 @@ import { HeroComponent } from '../shared/hero';
       eyebrow="Enquiry"
       title="Request an enquiry."
       lead="Tell us what needs to move. Every field helps us give you a useful answer the first time."
+      [shot]="0.42"
     />
 
     <section class="section section--concrete">
@@ -22,9 +24,12 @@ import { HeroComponent } from '../shared/hero';
             <h2 class="h3">Prefer to talk?</h2>
             <ul class="aside__phones">
               @for (p of site.phones; track p.tel) {
-                <li><a class="text-link" [href]="'tel:' + p.tel">{{ p.display }}</a></li>
+                <li>
+                  <a class="text-link" [href]="links.tel(p.tel)" [attr.aria-label]="'Call ' + p.display">{{ p.display }}</a>
+                  <a class="aside__wa" [href]="links.whatsapp(p.whatsapp)" target="_blank" rel="noopener" [attr.aria-label]="'WhatsApp ' + p.display">WhatsApp</a>
+                </li>
               }
-              <li><a class="text-link aside__email" [href]="'mailto:' + site.email">{{ site.email }}</a></li>
+              <li><a class="text-link aside__email" [href]="links.mail('Enquiry from nsrl.in')">{{ site.email }}</a></li>
             </ul>
           </div>
           <div>
@@ -43,7 +48,16 @@ import { HeroComponent } from '../shared/hero';
       margin-top: 0.75rem;
     }
     .aside__phones li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 1rem;
       padding-block: 0.45rem;
+    }
+    .aside__wa {
+      color: #17703c;
+      font-weight: 700;
+      font-size: var(--step--1);
     }
     .aside__email {
       overflow-wrap: anywhere;
@@ -56,4 +70,5 @@ import { HeroComponent } from '../shared/hero';
 })
 export class EnquiryPage {
   protected readonly site = SITE;
+  protected readonly links = LINKS;
 }

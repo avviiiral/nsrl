@@ -12,6 +12,7 @@ import { HeroComponent } from '../shared/hero';
       eyebrow="Our clients"
       title="The companies NSRL works with."
       lead="Six names from the NSRL client list, across consumer goods, electronics, manufacturing and retail."
+      [shot]="0.5"
     />
 
     <section class="section section--concrete">

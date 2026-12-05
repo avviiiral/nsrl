@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, PLATFORM_ID, afterNextRender, computed, inject, input, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { LINKS } from '../core/links';
 import { CITIES, City, SITE } from '../core/site.config';
 import { INDIA_MAP } from './india-map';
 import { watchEntrance } from './in-view';
@@ -11,9 +14,11 @@ type Filter = 'all' | 'office' | 'served';
  * served are drawn as two distinct marker types, and the same split is
  * carried by the kilometre-stone buttons beside the map. City positions are
  * city-level and indicative; no street addresses are implied for branches.
+ * A link to /network?city=<id> opens with that city chosen.
  */
 @Component({
   selector: 'app-network-section',
+  imports: [RouterLink],
   host: { '[class.is-armed]': 'armed()', '[class.is-in]': 'inView()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -100,10 +105,26 @@ type Filter = 'all' | 'office' | 'served';
 
         <div class="detail" aria-live="polite">
           <h3 class="detail__name">{{ active().name }}</h3>
-          <p>{{ describe(active()) }}</p>
+          @if (active().headOffice) {
+            <p>
+              Head office, at
+              <a class="text-link" [href]="links.map" target="_blank" rel="noopener">{{ street }}</a>. Indore is also one of
+              the cities NSRL serves.
+            </p>
+          } @else {
+            <p>{{ describe(active()) }}</p>
+          }
+          <p class="detail__actions">
+            @if (active().headOffice) {
+              <a class="text-link" [href]="links.directions" target="_blank" rel="noopener">Get directions</a>
+              <a class="text-link" [href]="links.map" target="_blank" rel="noopener">Open in Google Maps</a>
+            }
+            <a class="text-link" routerLink="/enquiry" [queryParams]="{ pickup: active().name }">Enquire: pickup in {{ active().name }}</a>
+            <a class="text-link" routerLink="/enquiry" [queryParams]="{ delivery: active().name }">Enquire: delivery to {{ active().name }}</a>
+          </p>
           <p class="small muted">
             For local contact details, call the head office on
-            <a class="text-link" [href]="'tel:' + phone.tel">{{ phone.display }}</a
+            <a class="text-link" [href]="links.tel(phone.tel)">{{ phone.display }}</a
             >.
           </p>
         </div>
@@ -124,6 +145,8 @@ export class NetworkSectionComponent {
   protected readonly map = INDIA_MAP;
   protected readonly cities = CITIES;
   protected readonly phone = SITE.phones[0];
+  protected readonly links = LINKS;
+  protected readonly street = SITE.address.street;
   protected readonly filterOptions: { id: Filter; label: string }[] = [
     { id: 'all', label: 'All locations' },
     { id: 'office', label: 'Offices' },
@@ -151,6 +174,15 @@ export class NetworkSectionComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {
+    // /network?city=pune: open with that city chosen, and follow later links on the same page.
+    inject(ActivatedRoute)
+      .queryParamMap.pipe(takeUntilDestroyed())
+      .subscribe((q) => {
+        const c = CITIES.find((x) => x.id === q.get('city'));
+        if (!c) return;
+        if (!this.matches(c)) this.filter.set('all');
+        this.activeId.set(c.id);
+      });
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
@@ -184,7 +216,6 @@ export class NetworkSectionComponent {
   }
 
   protected describe(c: City): string {
-    if (c.headOffice) return `Head office, at ${SITE.address.street}. Indore is also one of the cities NSRL serves.`;
     if (c.branch && c.served) return `NSRL has a branch in ${c.name}, and it is one of the cities NSRL serves.`;
     if (c.branch) return `NSRL has a branch in ${c.name}.`;
     return `${c.name} is one of the cities NSRL serves.`;

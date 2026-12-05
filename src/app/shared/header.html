@@ -40,8 +40,9 @@
     <app-navigation layout="panel" (navigated)="close()" />
     <div class="panel__foot">
       <a class="btn btn--red" routerLink="/enquiry" (click)="close()">Request an enquiry</a>
-      <a class="btn btn--ghost" [href]="'tel:' + phone.tel">Call {{ phone.display }}</a>
-      <p class="panel__address small">{{ site.address.lines.join(', ') }}</p>
+      <a class="btn btn--ghost" [href]="links.tel(phone.tel)">Call {{ phone.display }}</a>
+      <a class="btn btn--ghost" [href]="links.whatsapp(phone.whatsapp)" target="_blank" rel="noopener">WhatsApp {{ phone.display }}</a>
+      <a class="panel__address small" [href]="links.map" target="_blank" rel="noopener" (click)="close()">{{ site.address.lines.join(', ') }}</a>
     </div>
   </div>
 </div>

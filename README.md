@@ -37,14 +37,13 @@ Nothing below has been invented. Each item has a slot in `src/app/core/site.conf
 | **Formspree form ID** | `formspreeFormId` in `src/environments/environment.production.ts` | The enquiry form validates, then tells the visitor online enquiries are not switched on and offers phone and email. It never shows a false success. |
 | **GA4 measurement ID** | `ga4MeasurementId` | Analytics script is not loaded. |
 | **Search Console token** | `googleSiteVerification` | Verification tag is not rendered. |
-| **WhatsApp number** | `SITE.whatsappNumber` | WhatsApp link is hidden. |
 | **Login portal URL** | `SITE.loginUrl` | No login link is shown and no login page exists. Once the real destination is confirmed, add a header link that points to it. |
 | **Social profiles** | `SITE.social` | Footer shows none. |
 | **Ownership / leadership** | `SITE.ownership` | "Company particulars" on About shows only verified facts. No leadership section is rendered. |
 
 ### Content that needs the client's sign-off
 
-- **Founding year.** The existing site mentions 1993, 1994, "30 years" and "31 years". This build uses only the tagline "Trucking value since 1994" and shows no year counters or experience statistics. Confirm the correct year.
+- **Founding year.** Resolved 1 Dec 2026: NSRL confirmed 1993. The tagline reads "Trucking value since 1993" and the site states 30+ years.
 - **Two email addresses.** `northsouthrl@gmail.com` is shown on the site. `nsrl@gmail.com` (the old enquiry address) is not shown; confirm which mailbox should receive enquiries and set it as the Formspree recipient.
 - **Vision, mission and core values** on the About page are draft wording written for this build. They make no factual claims, but they speak for the company and need approval.
 - **Service descriptions and benefits** stay within the three verified services. Full truckload, part truckload, warehousing, distribution and freight management are not mentioned anywhere; add them only after the company confirms it offers them.

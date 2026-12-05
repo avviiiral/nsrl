@@ -19,9 +19,10 @@ Discrepancies found on the live site (documented, not resolved — needs the com
 
 | Item | Live site says | This build |
 | --- | --- | --- |
-| Founding year | "since 1993" (About copy) vs "since 1994" (tagline) | Only the tagline is used; no year counters |
+| Founding year | "since 1993" (About copy) vs "since 1994" (tagline) | **Resolved 1 Dec 2026:** 1993, confirmed by NSRL |
 | Experience | "30 years of Experience" vs "over 31 years, spanning over 4 decades" in the same block | No experience figure shown |
-| Email | northsouthrl@gmail.com (Contact) vs nsrl@gmail.com (Enquiry page) | northsouthrl@gmail.com only |
+| Email | northsouthrl@gmail.com (Contact) vs nsrl@gmail.com (Enquiry page) | **Resolved 1 Dec 2026:** northsouthrl@gmail.com, confirmed by NSRL |
+| Phone numbers | 94254-10665, 92001-61925, 98931-33019 | **Updated 1 Dec 2026** by NSRL for calls and WhatsApp: 98931-33019, 94254-10665, 85160-63639, 62617-77437 |
 
 Functional findings on the live site:
 - **Enquiry form sends nothing.** Its submit handler reads the fields, calls `preventDefault()`
@@ -70,7 +71,7 @@ valid-field ticks, a red focus rule per cell. Validation and submission logic un
 
 | Effect | How |
 | --- | --- |
-| Highway hero | Three.js scene: procedural medium-duty truck (red cab, white container with the original logo drawn onto the livery), scrolling asphalt and centre line, instanced kilometre stones, delineators, street lights, oncoming headlamps, dusk sky shader, hills, fog, PMREM reflections |
+| Highway hero | Three.js scene: procedural medium-duty truck (red cab, white container with the original logo drawn onto the livery), scrolling asphalt and centre line, instanced kilometre stones, delineators, street lights, oncoming headlamps, clouded dusk sky shader, hills, haze that glows toward the sun, procedural farmland, whitewashed avenue and field trees (leaf cards), PMREM reflections |
 | Scroll camera | Four camera shots on Catmull-Rom curves driven by native scroll through three hero chapters; eased, never scroll-jacked |
 | Pointer parallax | Camera drift on fine pointers only |
 | Framing | View offset keeps the truck beside the copy on desktop and above it on phones |

@@ -34,6 +34,7 @@ import { NAV, SERVICES } from '../core/site.config';
               class="link"
               [routerLink]="item.path"
               routerLinkActive="is-active"
+              [routerLinkActiveOptions]="{ exact: item.path === '/' }"
               ariaCurrentWhenActive="page"
               (click)="navigated.emit()"
               (mouseenter)="mark($event)"

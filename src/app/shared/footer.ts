@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { LINKS } from '../core/links';
 import { NAV, SERVICES, SITE } from '../core/site.config';
 
 @Component({
@@ -28,7 +29,6 @@ import { NAV, SERVICES, SITE } from '../core/site.config';
         <nav aria-label="Footer">
           <h2 class="footer__h">Company</h2>
           <ul>
-            <li><a routerLink="/">Home</a></li>
             @for (item of nav; track item.path) {
               <li>
                 <a [routerLink]="item.path">{{ item.label }}</a>
@@ -51,19 +51,28 @@ import { NAV, SERVICES, SITE } from '../core/site.config';
 
         <div>
           <h2 class="footer__h">Head office</h2>
-          <address>
-            @for (line of site.address.lines; track line) {
-              <span>{{ line }}</span>
-            }
-          </address>
+          <a class="footer__place" [href]="links.map" target="_blank" rel="noopener" aria-label="Open the head office in Google Maps">
+            <address>
+              @for (line of site.address.lines; track line) {
+                <span>{{ line }}</span>
+              }
+            </address>
+          </a>
           <ul class="footer__contact">
+            <li>
+              <a [href]="links.directions" target="_blank" rel="noopener">Get directions</a>
+            </li>
             @for (p of site.phones; track p.tel) {
-              <li>
-                <a [href]="'tel:' + p.tel">{{ p.display }}</a>
+              <li class="footer__phone">
+                <a [href]="links.tel(p.tel)" [attr.aria-label]="'Call ' + p.display">{{ p.display }}</a>
+                <a class="footer__wa" [href]="links.whatsapp(p.whatsapp)" target="_blank" rel="noopener" [attr.aria-label]="'WhatsApp ' + p.display">WhatsApp</a>
               </li>
             }
             <li>
-              <a [href]="'mailto:' + site.email">{{ site.email }}</a>
+              <a [href]="links.mail('Enquiry from nsrl.in')">{{ site.email }}</a>
+            </li>
+            <li>
+              <a [href]="links.contactCard" [attr.download]="links.contactCardName">Save contact</a>
             </li>
           </ul>
           @if (site.social.length) {
@@ -79,7 +88,7 @@ import { NAV, SERVICES, SITE } from '../core/site.config';
       </div>
 
       <div class="wrap footer__base small">
-        <p>© {{ year }} {{ site.name }}. All rights reserved.</p>
+        <p>© {{ year }} {{ site.name }}. {{ site.rights }}</p>
         <p class="footer__muted">Client names are trademarks of their respective owners.</p>
       </div>
     </footer>
@@ -157,6 +166,30 @@ import { NAV, SERVICES, SITE } from '../core/site.config';
     address {
       font-style: normal;
     }
+    .footer__place {
+      display: block;
+      width: fit-content;
+      text-decoration: none;
+      color: inherit;
+    }
+    .footer__place:hover address,
+    .footer__place:focus-visible address {
+      text-decoration: underline;
+      text-decoration-color: var(--red-glow);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.25em;
+    }
+    .footer__phone {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 0.9rem;
+    }
+    .footer__wa {
+      color: #7ee2a3;
+      font-size: var(--step--1);
+      font-weight: 650;
+    }
     .footer__contact {
       margin-top: 0.75rem;
     }
@@ -194,6 +227,7 @@ import { NAV, SERVICES, SITE } from '../core/site.config';
 })
 export class FooterComponent {
   protected readonly site = SITE;
+  protected readonly links = LINKS;
   protected readonly nav = NAV;
   protected readonly services = SERVICES;
   protected readonly year = new Date().getFullYear();

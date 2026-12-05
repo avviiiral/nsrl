@@ -12,127 +12,6 @@
   top: 0;
   height: 100svh;
   min-height: 34rem;
-  overflow: hidden;
-  background: #3b2f36;
-}
-
-.poster,
-.stage__canvas,
-.stage__grade {
-  position: absolute;
-  inset: 0;
-}
-
-/* Dusk sky in the same grade as the 3D scene, so the hand-off is seamless. */
-.poster {
-  background: linear-gradient(
-    180deg,
-    #0a0f1c 0%,
-    #141a30 26%,
-    #1d2440 40%,
-    #5b3d48 50%,
-    #c9683f 56.5%,
-    #3b2f36 58%,
-    #2a2428 100%
-  );
-}
-.poster__sun {
-  position: absolute;
-  left: 38%;
-  top: 56%;
-  width: 46vmax;
-  height: 46vmax;
-  translate: -50% -50%;
-  background: radial-gradient(circle, rgb(255 190 130 / 0.75) 0 1.2%, rgb(255 160 100 / 0.28) 6%, rgb(255 140 90 / 0) 40%);
-}
-.poster__hills {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(57.5% - 9vh);
-  width: 100%;
-  height: 9.5vh;
-  fill: #241f29;
-}
-.poster__hills-near {
-  fill: #1b1820;
-}
-
-/* A carriageway in real CSS perspective: the plane is tilted away from the viewer. */
-.poster__road {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 57.5%;
-  bottom: 0;
-  perspective: 30vh;
-  perspective-origin: 38% 0%;
-  overflow: hidden;
-  background: #1c1a17;
-}
-.poster__surface {
-  position: absolute;
-  left: 38%;
-  bottom: -10%;
-  width: 110vh;
-  height: 900%;
-  translate: -50% 0;
-  transform-origin: 50% 100%;
-  transform: rotateX(84deg);
-  overflow: hidden;
-  background:
-    linear-gradient(90deg, transparent 7%, #e9e7e1 7% 8.4%, transparent 8.4% 91.6%, #e9e7e1 91.6% 93%, transparent 93%),
-    linear-gradient(90deg, #3a3a37 0 7%, #2b2e30 7% 93%, #3a3a37 93%);
-}
-/* Centre line on its own layer, one dash period taller than the road, so it can
-   loop with a transform (compositor only, no repaint). 11 periods over 110%. */
-.poster__surface::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -10%;
-  height: 110%;
-  background: linear-gradient(#f6b900 0 40%, transparent 40%) 50% 0 / 1.6% calc(100% / 11) repeat-y;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .poster__surface::before {
-    animation: road-run 0.9s linear infinite;
-  }
-  :host(.is-live) .poster__surface::before {
-    animation: none;
-  }
-}
-@keyframes road-run {
-  to {
-    transform: translateY(calc(100% / 11));
-  }
-}
-
-.stage__canvas {
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 1.4s var(--ease-out);
-}
-:host(.is-live) .stage__canvas {
-  opacity: 1;
-}
-
-/* Grade: vignette, and a floor of asphalt behind the copy so it always reads. */
-.stage__grade {
-  pointer-events: none;
-  background:
-    radial-gradient(120% 90% at 60% 40%, transparent 55%, rgb(5 7 9 / 0.55) 100%),
-    linear-gradient(0deg, rgb(10 12 14 / 0.92) 0%, rgb(10 12 14 / 0.6) 26%, transparent 52%);
-}
-@media (min-width: 64rem) {
-  .stage__grade {
-    background:
-      radial-gradient(120% 90% at 65% 45%, transparent 55%, rgb(5 7 9 / 0.5) 100%),
-      linear-gradient(90deg, rgb(10 12 14 / 0.86) 0%, rgb(10 12 14 / 0.55) 34%, transparent 58%),
-      linear-gradient(0deg, rgb(10 12 14 / 0.7) 0%, transparent 30%);
-  }
 }
 
 /* --- Chapters -------------------------------------------------------------- */
@@ -229,6 +108,19 @@ h2.chapter__title {
   height: 0.5rem;
   border-radius: 50%;
   background: var(--red-glow);
+}
+.chapter__cities a {
+  padding-block: 0.3rem;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 0.2s;
+}
+.chapter__cities a:hover,
+.chapter__cities a:focus-visible {
+  text-decoration-color: var(--red-glow);
 }
 
 .chapter__services {

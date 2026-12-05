@@ -1,7 +1,8 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { environment } from '../../environments/environment';
-import { SITE } from './site.config';
+import { LINKS } from './links';
+import { CITIES, SITE } from './site.config';
 
 export interface PageSeo {
   title: string;
@@ -69,6 +70,14 @@ export class SeoService {
         addressRegion: SITE.address.region,
         addressCountry: SITE.address.country,
       },
+      hasMap: LINKS.map,
+      contactPoint: SITE.phones.map((p) => ({ '@type': 'ContactPoint', telephone: p.tel, email: SITE.email, contactType: 'customer service', areaServed: 'IN' })),
+      areaServed: CITIES.filter((c) => c.served).map((c) => ({ '@type': 'City', name: c.name })),
+      location: CITIES.filter((c) => c.branch).map((c) => ({
+        '@type': 'Place',
+        name: c.headOffice ? `${SITE.name}, head office` : `${SITE.name}, ${c.name} branch`,
+        address: { '@type': 'PostalAddress', addressLocality: c.name, addressCountry: 'IN' },
+      })),
     });
     this.doc.head.appendChild(script);
   }

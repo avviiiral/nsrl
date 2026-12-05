@@ -208,8 +208,13 @@
   transform: none;
 }
 .panel__address {
+  display: block;
   margin-top: 0.5rem;
+  padding-block: 0.5rem;
   color: var(--muted-on-dark);
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.3);
+  text-underline-offset: 0.25em;
 }
 
 @media (min-width: 48rem) {
