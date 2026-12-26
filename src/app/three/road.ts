@@ -133,6 +133,13 @@ export function buildRoad(opts: { quality: 'full' | 'lite'; anisotropy: number }
   poolGeo.rotateX(-Math.PI / 2);
   const pools = new InstancedMesh(poolGeo, poolMat, lampCount);
   const poleX = -(ROAD.width / 2 + 1.1);
+  glows.visible = pools.visible = false; // daylight: street lamps are off
+  const rail = new MeshStandardMaterial({ color: '#b9c0c4', metalness: 0.7, roughness: 0.35 });
+  for (const x of [-9, 9]) {
+    const beam = new Mesh(new BoxGeometry(0.08, 0.3, 600), rail);
+    beam.position.set(x, 0.7, 0);
+    group.add(beam);
+  }
   stream(poles, lampGap, 20, (i, z, m) => poles.setMatrixAt(i, m.copy(at(poleX, 4.5, z))));
   stream(arms, lampGap, 20, (i, z, m) => arms.setMatrixAt(i, m.copy(at(poleX + 1.15, 8.95, z))));
   stream(heads, lampGap, 20, (i, z, m) => heads.setMatrixAt(i, m.copy(at(poleX + 2.2, 8.85, z))));
@@ -144,6 +151,7 @@ export function buildRoad(opts: { quality: 'full' | 'lite'; anisotropy: number }
   // off and dip away (shrink) before they reach the cameras, as if over a crest.
   const carCount = full ? 3 : 2;
   const carLamps = new InstancedMesh(new PlaneGeometry(1.6, 1.6), glowMat.clone(), carCount * 2);
+  carLamps.visible = false;
   (carLamps.material as MeshBasicMaterial).map = radialTexture('rgba(255,248,230,1)', 'rgba(255,248,230,0)');
   const carGap = SPAN / carCount;
   stream(carLamps, carGap / 2, 30, (i, z, m) => {
@@ -178,7 +186,7 @@ export function buildRoad(opts: { quality: 'full' | 'lite'; anisotropy: number }
     const mesh = new InstancedMesh(treeGeometry(kind, full), [barkMat, leafMat], count);
     const spots = Array.from({ length: count }, (_, i) => {
       const side = treeRand() < 0.5 ? -1 : 1;
-      const x = i % 4 === 0 ? -(10.5 + treeRand() * 3) : i % 4 === 1 ? 24 + treeRand() * 6 : side * (30 + treeRand() * 150);
+      const x = i % 4 === 0 ? -(26 + treeRand() * 6) : i % 4 === 1 ? 24 + treeRand() * 6 : side * (30 + treeRand() * 150);
       const s = 0.75 + treeRand() * 0.5;
       const v = 0.8 + treeRand() * 0.35;
       mesh.setColorAt(i, new Color(v, v * (0.92 + treeRand() * 0.16), v * 0.95));

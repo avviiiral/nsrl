@@ -26,18 +26,18 @@ import { horizonLightsTexture } from './textures';
  * it, and the lights that model the truck.
  */
 export const PALETTE = {
-  zenith: new Color('#0a0f1c'),
-  upper: new Color('#1d2440'),
-  horizon: new Color('#c9683f'),
+  zenith: new Color('#3f78c4'),
+  upper: new Color('#6aa0da'),
+  horizon: new Color('#cfe0ee'),
   /** Horizon with the sun behind you: dusty peach under a faint warm band. */
-  horizonAway: new Color('#9a6048'),
-  belt: new Color('#a8705e'),
-  haze: new Color('#3b2f36'),
-  hazeAway: new Color('#302a32'),
-  sun: new Color('#ffb27a'),
-  cloudSun: new Color('#d9845a'),
-  cloudAway: new Color('#76606a'),
-  cloudHigh: new Color('#262638'),
+  horizonAway: new Color('#c6dbec'),
+  belt: new Color('#cfe0ee'),
+  haze: new Color('#bccfdd'),
+  hazeAway: new Color('#b0c6da'),
+  sun: new Color('#fff1d6'),
+  cloudSun: new Color('#ffffff'),
+  cloudAway: new Color('#f1f4f7'),
+  cloudHigh: new Color('#dce6f0'),
 };
 
 export interface Environment {
@@ -48,7 +48,7 @@ export interface Environment {
   dispose(): void;
 }
 
-const SUN_DIR = new Vector3(-0.35, 0.06, -1).normalize();
+const SUN_DIR = new Vector3(0.5, 0.75, -0.45).normalize();
 
 /** A colour (linear) or vector as a GLSL literal. */
 export const vec3 = (v: Color | Vector3) => `vec3(${v.toArray().join(', ')})`;
@@ -223,28 +223,28 @@ export function buildEnvironment(renderer: WebGLRenderer, scene: Scene): Environ
   sky.renderOrder = -1;
   group.add(sky);
 
-  scene.fog = new Fog(PALETTE.haze, 45, 300);
+  scene.fog = new Fog(PALETTE.haze, 70, 420);
   scene.background = PALETTE.haze;
 
-  group.add(hills(330, 44, 3, '#211c26', '#3a2f38'));
-  group.add(hills(250, 24, 11, '#19161d', '#2a2329'));
+  group.add(hills(330, 44, 3, '#6f8a86', '#93aab4'));
+  group.add(hills(250, 24, 11, '#4c6441', '#6f8862'));
 
   // Distant town lights, just above the horizon line.
   const townTex = horizonLightsTexture();
   townTex.repeat.set(3, 1);
   const town = new Mesh(
     new CylinderGeometry(240, 240, 6, 96, 1, true),
-    new MeshBasicMaterial({ map: townTex, transparent: true, side: BackSide, depthWrite: false, blending: 2, fog: false, opacity: 0.8 }),
+    new MeshBasicMaterial({ map: townTex, transparent: true, side: BackSide, depthWrite: false, blending: 2, fog: false, visible: false }),
   );
   town.position.y = 1.4;
   group.add(town);
 
   // Lights: dusk sky fill, a low warm sun from ahead, a cool kicker from behind.
-  group.add(new HemisphereLight('#a497ad', '#2e2420', 0.85));
-  const sun = new DirectionalLight('#ffb07e', 2.8);
-  sun.position.copy(SUN_DIR).multiplyScalar(60).setY(9);
+  group.add(new HemisphereLight('#cfe4ff', '#6b6248', 1.3));
+  const sun = new DirectionalLight('#fff3e0', 3);
+  sun.position.copy(SUN_DIR).multiplyScalar(60);
   group.add(sun);
-  const kicker = new DirectionalLight('#a9bcff', 0.9);
+  const kicker = new DirectionalLight('#dfe9ff', 0.6);
   kicker.position.set(14, 10, 18);
   group.add(kicker);
 

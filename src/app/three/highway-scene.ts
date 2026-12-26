@@ -35,10 +35,10 @@ const LANE_X = -1.8;
  * highway toward the sunset.
  */
 const SHOTS = [
-  { pos: [4.4, 1.0, -15.5], look: [-1.6, 2.2, -1.2], fov: 32 },
-  { pos: [12.5, 1.5, -10.5], look: [-1.8, 2.15, -0.8], fov: 32 },
-  { pos: [17.5, 2.6, -0.6], look: [-1.8, 2.05, 0.2], fov: 32 },
-  { pos: [1.6, 5.8, 17], look: [-2.9, 1.2, -42], fov: 44 },
+  { pos: [8, 1.7, -18], look: [-1.8, 2.2, 0], fov: 32 },
+  { pos: [25, 2.4, 0.7], look: [-1.8, 2.1, 0.7], fov: 32 },
+  { pos: [1, 3.4, 27], look: [-2.2, 2.0, 1], fov: 32 },
+  { pos: [-25, 2.6, 0.7], look: [-1.8, 2.1, 0.7], fov: 32 },
 ] as const;
 
 /** How far the subject is pushed off-centre: right on desktop, up on phones. */
@@ -150,10 +150,10 @@ export class HighwayScene {
     sun.position.add(sun.target.position);
     this.scene.add(sun.target);
     const cam = sun.shadow.camera;
-    cam.left = -5.5;
-    cam.right = 5.5;
-    cam.top = 5;
-    cam.bottom = -5;
+    cam.left = -9;
+    cam.right = 9;
+    cam.top = 9;
+    cam.bottom = -9;
     cam.near = 20;
     cam.far = 140;
     cam.updateProjectionMatrix();

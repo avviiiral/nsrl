@@ -68,85 +68,43 @@ function rivets(g: CanvasRenderingContext2D, x0: number, x1: number, y: number, 
  * base band carrying the logo's stripes, the original logo and the company name.
  * `logoAtEnd` puts the logo toward the cab on either side of the truck.
  */
+/** Red sweep rising toward one end of a panel, with a pinstripe above it. */
+function sweep(g: CanvasRenderingContext2D, W: number, H: number, mirror: boolean): void {
+  g.save();
+  if (mirror) {
+    g.translate(W, 0);
+    g.scale(-1, 1);
+  }
+  g.fillStyle = g.strokeStyle = BRAND_RED;
+  g.beginPath();
+  g.moveTo(0, H * 0.6);
+  g.quadraticCurveTo(W * 0.14, H * 0.96, W * 0.45, H);
+  g.lineTo(0, H);
+  g.fill();
+  g.lineWidth = H * 0.025;
+  g.beginPath();
+  g.moveTo(0, H * 0.52);
+  g.quadraticCurveTo(W * 0.16, H * 0.9, W * 0.5, H * 0.97);
+  g.stroke();
+  g.restore();
+}
+
 export function boxSideTexture(logo: HTMLImageElement | null, logoAtEnd: 'left' | 'right', maxAnisotropy: number): CanvasTexture {
-  const [c, g] = canvas(2048, 908);
-  const W = c.width;
-  const H = c.height;
-  const ppm = W / 6.32;
-
+  const [c, g] = canvas(2048, 677);
   g.fillStyle = BODY_WHITE;
-  g.fillRect(0, 0, W, H);
-
-  // Panel joints over the body posts, every ~0.79 m, each with a rivet line.
-  const posts = 8;
-  for (let i = 1; i < posts; i++) {
-    const x = (i * W) / posts;
-    const shade = g.createLinearGradient(x - 14, 0, x + 14, 0);
-    shade.addColorStop(0, 'rgba(0,0,0,0)');
-    shade.addColorStop(0.42, 'rgba(0,0,0,0.09)');
-    shade.addColorStop(0.5, 'rgba(0,0,0,0.2)');
-    shade.addColorStop(0.58, 'rgba(255,255,255,0.55)');
-    shade.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = shade;
-    g.fillRect(x - 14, 0, 28, H);
-    for (let y = 40; y < H - 40; y += 34) rivets(g, x - 8, x - 8, y, 1);
-  }
-  // Faint oil-canning on each sheet.
-  const rand = rng(17);
-  for (let i = 0; i < posts; i++) {
-    const x = (i + 0.5) * (W / posts);
-    const wave = g.createLinearGradient(x - 90, 0, x + 90, 0);
-    wave.addColorStop(0, 'rgba(255,255,255,0)');
-    wave.addColorStop(0.5, `rgba(0,0,0,${0.02 + rand() * 0.025})`);
-    wave.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = wave;
-    g.fillRect(x - 90, 0, 180, H);
-  }
-  rivets(g, 12, W, 20, 30);
-
-  weather(g, W, H, 5);
-
-  // Red band with the logo's horizontal stripes.
-  const bandTop = H - 0.5 * ppm;
-  const bandH = 0.42 * ppm;
-  g.fillStyle = BRAND_RED;
-  g.fillRect(0, bandTop, W, bandH);
-  g.fillStyle = BODY_WHITE;
-  for (let i = 0; i < 4; i++) g.fillRect(0, bandTop + bandH * 0.17 + i * bandH * 0.2, W, bandH * 0.07);
-  rivets(g, 12, W, bandTop - 14, 30);
-  // The band picks up road dust too.
-  const low = g.createLinearGradient(0, bandTop, 0, H);
-  low.addColorStop(0, 'rgba(120,98,74,0.05)');
-  low.addColorStop(1, 'rgba(120,98,74,0.3)');
-  g.fillStyle = low;
-  g.fillRect(0, bandTop, W, H - bandTop);
-
-  const toCab = logoAtEnd === 'right';
-  const logoW = 1.55 * ppm;
-  const logoX = toCab ? W - logoW / 2 - 0.42 * ppm : logoW / 2 + 0.42 * ppm;
-  drawLogo(g, logo, logoX, 0.42 * ppm, logoW);
-
+  g.fillRect(0, 0, c.width, c.height);
+  sweep(g, c.width, c.height, logoAtEnd === 'left');
+  drawLogo(g, logo, 640, 140, 620);
   g.fillStyle = '#15191b';
-  g.textBaseline = 'alphabetic';
-  g.textAlign = toCab ? 'right' : 'left';
-  const textX = toCab ? logoX - logoW / 2 - 0.3 * ppm : logoX + logoW / 2 + 0.3 * ppm;
-  g.font = `780 ${Math.round(0.4 * ppm)}px ${FONT}`;
-  g.fillText('NORTH SOUTH', textX, 0.86 * ppm);
-  g.fillText('ROADLINES', textX, 1.3 * ppm);
-  g.font = `600 ${Math.round(0.17 * ppm)}px ${FONT}`;
-  g.fillStyle = '#b81f14';
-  g.fillText('nsrl.in', textX, 1.62 * ppm);
-
+  g.textAlign = 'left';
+  g.font = `italic 800 124px ${FONT}`;
+  g.fillText('North South', 1030, 290, 800);
+  g.fillText('Roadlines', 1030, 420, 800);
   const t = texture(c);
   t.anisotropy = maxAnisotropy;
   return t;
 }
 
-/**
- * Front of the body, the part that stands above the cab: the logo, "NSRL. IN"
- * in the corner and "GOODS ● CARRIER" between two flourishes, laid out as on
- * the company's own truck. 2.45 m × 2.8 m; only the top third is seen.
- */
 export function boxFrontTexture(logo: HTMLImageElement | null, maxAnisotropy: number): CanvasTexture {
   const [c, g] = canvas(1024, 1170);
   const W = c.width;
@@ -204,64 +162,21 @@ export function boxFrontTexture(logo: HTMLImageElement | null, maxAnisotropy: nu
  * on the outline, and the "HORN OK PLEASE" that Indian trucks carry on the back.
  */
 export function boxRearTexture(logo: HTMLImageElement | null, maxAnisotropy: number): CanvasTexture {
-  const [c, g] = canvas(1024, 1170);
-  const W = c.width;
-  const H = c.height;
-  const ppm = W / 2.45;
-  g.fillStyle = '#e9e8e2';
-  g.fillRect(0, 0, W, H);
-
-  // Door leaves: an inset line just inside the frame and the centre split.
-  g.strokeStyle = 'rgba(0,0,0,0.22)';
-  g.lineWidth = 3;
-  g.strokeRect(0.07 * ppm, 0.07 * ppm, W - 0.14 * ppm, H - 0.14 * ppm);
-  g.fillStyle = '#6f6e69';
-  g.fillRect(W / 2 - 3, 0, 6, H);
-  g.fillStyle = 'rgba(255,255,255,0.6)';
-  g.fillRect(W / 2 + 3, 0, 2, H);
-
-  weather(g, W, H, 13);
-  drawLogo(g, logo, W / 2, 0.22 * ppm, 0.82 * ppm);
-
-  // HORN OK PLEASE, with OK in a painted roundel straddling the door split.
-  const y = 1.36 * ppm;
-  g.textBaseline = 'middle';
-  g.font = `800 ${Math.round(0.2 * ppm)}px ${FONT}`;
-  g.fillStyle = '#16191b';
-  g.textAlign = 'right';
-  g.fillText('HORN', W / 2 - 0.22 * ppm, y);
-  g.textAlign = 'left';
-  g.fillText('PLEASE', W / 2 + 0.22 * ppm, y);
-  g.fillStyle = '#f2b705';
-  g.beginPath();
-  g.arc(W / 2, y, 0.17 * ppm, 0, Math.PI * 2);
-  g.fill();
-  g.strokeStyle = BRAND_RED;
-  g.lineWidth = 7;
-  g.stroke();
-  g.fillStyle = BRAND_RED;
+  const [c, g] = canvas(1024, 1150);
+  g.fillStyle = BODY_WHITE;
+  g.fillRect(0, 0, c.width, c.height);
+  sweep(g, c.width, c.height, false);
+  sweep(g, c.width, c.height, true);
+  drawLogo(g, logo, 512, 200, 700);
+  g.fillStyle = '#15191b';
   g.textAlign = 'center';
-  g.font = `800 ${Math.round(0.15 * ppm)}px ${FONT}`;
-  g.fillText('OK', W / 2, y + 2);
-  g.fillStyle = '#16191b';
-  g.font = `650 ${Math.round(0.075 * ppm)}px ${FONT}`;
-  g.fillText('USE DIPPER AT NIGHT', W / 2, y + 0.29 * ppm);
-
-  // Red retro-reflective tape: segmented along the bottom and up both sides.
-  g.fillStyle = '#c8170f';
-  const seg = 0.3 * ppm;
-  const gap = 0.1 * ppm;
-  for (let x = 0.04 * ppm; x < W - seg; x += seg + gap) g.fillRect(x, H - 0.11 * ppm, seg, 0.05 * ppm);
-  for (const x of [0.03 * ppm, W - 0.08 * ppm]) {
-    for (let yy = H - 0.5 * ppm; yy > 0.3 * ppm; yy -= seg + gap) g.fillRect(x, yy - seg, 0.05 * ppm, seg);
-  }
-
+  g.font = `italic 800 84px ${FONT}`;
+  g.fillText('North South Roadlines', 512, 760, 900);
   const t = texture(c);
   t.anisotropy = maxAnisotropy;
   return t;
 }
 
-/** Rear under-run bar: red and white diagonal hazard stripes. */
 export function hazardStripeTexture(): CanvasTexture {
   const [c, g] = canvas(512, 32);
   g.fillStyle = '#f1efe9';

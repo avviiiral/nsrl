@@ -3,7 +3,7 @@
   position: relative;
   display: block;
   overflow: hidden;
-  background: #3b2f36;
+  background: #bccfdd;
 }
 
 .poster,
@@ -17,13 +17,13 @@
 .poster {
   background: linear-gradient(
     180deg,
-    #0a0f1c 0%,
-    #141a30 26%,
-    #1d2440 40%,
-    #5b3d48 50%,
-    #c9683f 56.5%,
-    #3b2f36 58%,
-    #2a2428 100%
+    #3f78c4 0%,
+    #5590d0 26%,
+    #6aa0da 40%,
+    #a9c8e6 50%,
+    #d8e6f0 56.5%,
+    #8fa878 58%,
+    #6f8456 100%
   );
 }
 .poster__sun {
@@ -33,7 +33,7 @@
   width: 46vmax;
   height: 46vmax;
   translate: -50% -50%;
-  background: radial-gradient(circle, rgb(255 190 130 / 0.75) 0 1.2%, rgb(255 160 100 / 0.28) 6%, rgb(255 140 90 / 0) 40%);
+  background: radial-gradient(circle, rgb(255 250 235 / 0.75) 0 1.2%, rgb(255 245 220 / 0.28) 6%, rgb(255 245 220 / 0) 40%);
 }
 .poster__hills {
   position: absolute;
@@ -42,10 +42,10 @@
   top: calc(57.5% - 9vh);
   width: 100%;
   height: 9.5vh;
-  fill: #241f29;
+  fill: #7d979c;
 }
 .poster__hills-near {
-  fill: #1b1820;
+  fill: #4c6441;
 }
 
 /* A carriageway in real CSS perspective: the plane is tilted away from the viewer. */

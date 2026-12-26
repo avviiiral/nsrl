@@ -27,6 +27,7 @@ import {
   Vector2,
   Vector3,
   Vector4,
+  SRGBColorSpace,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -68,10 +69,11 @@ export interface Truck {
 /** Tyre radius (m). */
 const R = 0.49;
 const FRONT_AXLE = -3.2;
-const REAR_AXLE = 2.0;
+const REAR_AXLE = 2.3;
+const REAR = [2.3, 3.6, 4.9];
 /** Cab, measured as distance forward (+) along the truck, so z = −s. */
 const CAB = { front: 4.45, back: 2.72, width: 2.2, floor: 1.12, roof: 3.0 };
-const BOX = { front: -2.42, rear: 3.9, width: 2.45, bottom: 1.2, top: 4.0 };
+const BOX = { front: -2.42, rear: 5.9, width: 2.45, bottom: 1.2, top: 4.0 };
 /** Where the windscreen meets the front panel, and its rake back to the roof. */
 const SCREEN = { base: 2.02, top: 2.86, setBack: 0.25 };
 
@@ -220,24 +222,6 @@ function sideWindow(inset: number): ShapeGeometry {
   return new ShapeGeometry(s);
 }
 
-/** Tassels: a hanging string of black pom-poms, as tied to the front of Indian trucks. */
-function tasselGeometry(seed: number): BufferGeometry {
-  const rand = rng(seed);
-  const balls: BufferGeometry[] = [];
-  for (const strand of [-1, 1]) {
-    for (let i = 0; i < 15; i++) {
-      const r = 0.028 + rand() * 0.02;
-      const g = new IcosahedronGeometry(r, 1);
-      g.translate(strand * 0.014 + (rand() - 0.5) * 0.03, -i * 0.047 - (strand > 0 ? 0.02 : 0), (rand() - 0.5) * 0.03);
-      balls.push(g);
-    }
-  }
-  const end = new IcosahedronGeometry(0.06, 1);
-  end.translate(0, -0.75, 0);
-  balls.push(end);
-  return merge(balls);
-}
-
 export function buildTruck(opts: { logo: HTMLImageElement | null; quality: 'full' | 'lite'; anisotropy: number; laneX: number }): Truck {
   const full = opts.quality === 'full';
   const seg = (hi: number, lo: number) => (full ? hi : lo);
@@ -256,14 +240,15 @@ export function buildTruck(opts: { logo: HTMLImageElement | null; quality: 'full
   const axleKit = new Kit();
 
   // --- Materials -----------------------------------------------------------
-  const paintColor = new Color('#923627'); // the rust red of the company's Eicher
+  const paintColor = new Color('#f1f1ed'); // the rust red of the company's Eicher
   const paint = weather(
     full
       ? new MeshPhysicalMaterial({ color: paintColor, roughness: 0.5, metalness: 0.05, clearcoat: 0.5, clearcoatRoughness: 0.35 })
       : new MeshStandardMaterial({ color: paintColor, roughness: 0.5, metalness: 0.1 }),
     wx,
-    { dust: 0.42, dustTop: 2.0, runs: 0.45, mottle: 0.3 },
+    { dust: 0.1, dustTop: 1.5, runs: 0.05, mottle: 0.1 },
   );
+  const red = weather(new MeshStandardMaterial({ color: '#de2a1b', roughness: 0.4 }), wx, { dust: 0.15, mottle: 0.15 });
   const plastic = weather(new MeshStandardMaterial({ color: '#19191a', roughness: 0.62, metalness: 0 }), wx, { dust: 0.24, dustTop: 1.5, mottle: 0.3 });
   const plastic2 = weather(new MeshStandardMaterial({ color: '#171718', roughness: 0.7, metalness: 0, side: DoubleSide }), wx, { dust: 0.3, dustTop: 1.3, mottle: 0.3 });
   const chassis = weather(new MeshStandardMaterial({ color: '#1e1f20', roughness: 0.78, metalness: 0.3 }), wx, { dust: 0.5, dustTop: 1.4, runs: 0.1, mottle: 0.4 });
@@ -278,7 +263,7 @@ export function buildTruck(opts: { logo: HTMLImageElement | null; quality: 'full
     ? new MeshPhysicalMaterial({ color: '#0d1215', roughness: 0.03, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 2.2, reflectivity: 1 })
     : new MeshStandardMaterial({ color: '#141a1e', roughness: 0.05, metalness: 0.45, envMapIntensity: 1.6 });
   const whiteTrim = weather(new MeshStandardMaterial({ color: '#e2e0d9', roughness: 0.45 }), wx, { dust: 0.2, mottle: 0.2 });
-  const headlamp = new MeshBasicMaterial({ color: '#fff4dd' });
+  const headlamp = new MeshStandardMaterial({ color: '#e8eef2', metalness: 0.6, roughness: 0.1 });
   const taillamp = new MeshBasicMaterial({ color: '#ff2a1a' });
   const markerAmber = new MeshBasicMaterial({ color: new Color('#ffae2a').multiplyScalar(0.7) });
   const markerRed = new MeshBasicMaterial({ color: new Color('#ff2a1a').multiplyScalar(0.65) });
@@ -362,8 +347,8 @@ export function buildTruck(opts: { logo: HTMLImageElement | null; quality: 'full
 
   // Bumper: body colour, painted insert, yellow plate, fog lamps, black lip.
   const zB = zF - 0.13;
-  kit.add(new RoundedBoxGeometry(2.24, 0.38, 0.26, 3, 0.05), paint, 0, 0.93, zF);
-  kit.add(new PlaneGeometry(1.14, 0.22), bumperArt, 0, 0.95, zB - 0.003, 0, Math.PI, 0);
+  kit.add(new RoundedBoxGeometry(2.24, 0.38, 0.26, 3, 0.05), red, 0, 0.93, zF);
+  kit.add(new PlaneGeometry(1.14, 0.22), plastic, 0, 0.95, zB - 0.003, 0, Math.PI, 0);
   kit.add(new PlaneGeometry(0.5, 0.125), plateMat, 0, 0.95, zB - 0.007, 0, Math.PI, 0);
   for (const s of [-1, 1]) {
     kit.add(lens(0.068), chrome, s * 0.86, 0.93, zB - 0.006);
@@ -389,26 +374,37 @@ export function buildTruck(opts: { logo: HTMLImageElement | null; quality: 'full
     kit.add(new BoxGeometry(0.19, 0.035, 0.5), galv, s * 1.0, 0.86, -4.06);
   }
   const frontGuard = new CylinderGeometry(0.58, 0.58, 0.34, seg(28, 16), 1, true, 0.25, Math.PI - 0.5).rotateZ(Math.PI / 2);
-  kit.pair(frontGuard, plastic2, 0.99, R, FRONT_AXLE);
+  kit.pair(frontGuard, red, 0.99, R, FRONT_AXLE);
   kit.pair(new BoxGeometry(0.3, 0.38, 0.012), plastic, 0.99, 0.62, FRONT_AXLE + 0.64);
 
   // Air intake behind the cab, right-hand side.
   kit.add(new CylinderGeometry(0.1, 0.1, 1.9, seg(18, 10)), plastic, 0.86, 2.0, -2.57);
   kit.add(new CylinderGeometry(0.135, 0.12, 0.1, seg(18, 10)), plastic, 0.86, 3.0, -2.57);
 
-  // Tassels at the front corners: their own small meshes so they can sway.
   const tassels: Group[] = [];
-  for (const s of [-1, 1]) {
-    const pivot = new Group();
-    pivot.position.set(s * 1.075, 1.9, zF - 0.05);
-    pivot.add(new Mesh(tasselGeometry(s > 0 ? 41 : 43), tasselMat));
-    body.add(pivot);
-    tassels.push(pivot);
+
+  // Red trim, roof deflector and the logo on cab doors and deflector.
+  const fair = new Shape();
+  fair.moveTo(2.75, 3.0);
+  fair.lineTo(3.95, 3.0);
+  fair.quadraticCurveTo(3.55, 3.7, 2.75, 3.72);
+  kit.add(new ExtrudeGeometry(fair, { depth: 2, bevelEnabled: false }).translate(0, 0, -1).rotateY(Math.PI / 2), paint);
+  for (const s of [-1, 1]) kit.add(new BoxGeometry(0.02, 0.14, 1.6), red, s * (CAB.width / 2 + 0.012), 1.19, -3.55);
+  if (opts.logo) {
+    const map = new Texture(opts.logo);
+    map.colorSpace = SRGBColorSpace;
+    map.anisotropy = opts.anisotropy;
+    map.needsUpdate = true;
+    const mark = new MeshStandardMaterial({ map, transparent: true, roughness: 0.4 });
+    const ratio = opts.logo.naturalHeight / opts.logo.naturalWidth;
+    const plane = (w: number) => new PlaneGeometry(w, w * ratio);
+    for (const s of [-1, 1]) kit.add(plane(0.62), mark, s * (CAB.width / 2 + 0.03), 1.6, -3.45, 0, (s * Math.PI) / 2, 0);
+    kit.add(plane(0.66), mark, 0, 3.545, -3.462, 1.03, Math.PI, 0);
   }
 
   // --- Chassis -------------------------------------------------------------
-  for (const s of [-1, 1]) kit.add(new BoxGeometry(0.075, 0.26, 8.0), chassis, s * 0.45, 0.91, -0.15);
-  for (const z of [-3.95, -2.55, -1.1, 0.4, 1.4, 2.6, 3.75]) kit.add(new BoxGeometry(0.83, 0.16, 0.07), chassis, 0, 0.9, z);
+  for (const s of [-1, 1]) kit.add(new BoxGeometry(0.075, 0.26, 10.0), chassis, s * 0.45, 0.91, 0.85);
+  for (const z of [-3.95, -2.55, -1.1, 0.4, 1.4, 2.6, 3.75, 4.9, 5.6]) kit.add(new BoxGeometry(0.83, 0.16, 0.07), chassis, 0, 0.9, z);
   kit.add(new BoxGeometry(0.72, 0.5, 1.25), chassis, 0, 0.82, -3.55); // engine under the cab
   kit.add(new BoxGeometry(0.42, 0.36, 0.62), chassis, 0, 0.78, -2.62); // gearbox
   kit.add(new CylinderGeometry(0.045, 0.045, 4.0, 10), galv, 0, 0.62, -0.35, Math.PI / 2);
@@ -430,8 +426,10 @@ export function buildTruck(opts: { logo: HTMLImageElement | null; quality: 'full
 
   // Axles and leaf springs: they stay put while the body rides on them.
   axleKit.add(new BoxGeometry(1.62, 0.1, 0.11), chassis, 0, R, FRONT_AXLE);
-  axleKit.add(new CylinderGeometry(0.085, 0.085, 1.5, 14), chassis, 0, R, REAR_AXLE, 0, 0, Math.PI / 2);
-  axleKit.add(new SphereGeometry(0.21, 16, 12), chassis, 0, R, REAR_AXLE + 0.04);
+  for (const z of REAR) {
+  axleKit.add(new CylinderGeometry(0.085, 0.085, 1.5, 14), chassis, 0, R, z, 0, 0, Math.PI / 2);
+  axleKit.add(new SphereGeometry(0.21, 16, 12), chassis, 0, R, z + 0.04);
+  }
   for (const s of [-1, 1]) {
     for (let k = 0; k < 3; k++) axleKit.add(new BoxGeometry(0.07, 0.03, 1.2 - k * 0.28), galv, s * 0.45, 0.66 - k * 0.035, FRONT_AXLE);
     for (let k = 0; k < 4; k++) axleKit.add(new BoxGeometry(0.08, 0.035, 1.5 - k * 0.3), galv, s * 0.45, 0.7 - k * 0.04, REAR_AXLE);
@@ -462,12 +460,12 @@ export function buildTruck(opts: { logo: HTMLImageElement | null; quality: 'full
   // Aluminium extrusions: top and bottom rails, headers, corner posts.
   const hw = BOX.width / 2;
   for (const s of [-1, 1]) {
-    kit.add(new BoxGeometry(0.07, 0.11, boxLen + 0.04), alu, s * (hw + 0.01), BOX.top - 0.045, boxCZ);
-    kit.add(new BoxGeometry(0.08, 0.18, boxLen + 0.04), alu, s * (hw + 0.015), BOX.bottom + 0.08, boxCZ);
-    for (const z of [BOX.front - 0.005, BOX.rear + 0.005]) kit.add(new BoxGeometry(0.09, boxH, 0.09), alu, s * (hw + 0.005), boxCY, z);
+    kit.add(new BoxGeometry(0.07, 0.11, boxLen + 0.04), red, s * (hw + 0.01), BOX.top - 0.045, boxCZ);
+    kit.add(new BoxGeometry(0.08, 0.18, boxLen + 0.04), red, s * (hw + 0.015), BOX.bottom + 0.08, boxCZ);
+    for (const z of [BOX.front - 0.005, BOX.rear + 0.005]) kit.add(new BoxGeometry(0.09, boxH, 0.09), red, s * (hw + 0.005), boxCY, z);
   }
-  for (const z of [BOX.front - 0.015, BOX.rear + 0.015]) kit.add(new BoxGeometry(BOX.width + 0.06, 0.11, 0.07), alu, 0, BOX.top - 0.045, z);
-  kit.add(new BoxGeometry(BOX.width + 0.06, 0.18, 0.08), alu, 0, BOX.bottom + 0.08, BOX.rear + 0.02);
+  for (const z of [BOX.front - 0.015, BOX.rear + 0.015]) kit.add(new BoxGeometry(BOX.width + 0.06, 0.11, 0.07), red, 0, BOX.top - 0.045, z);
+  kit.add(new BoxGeometry(BOX.width + 0.06, 0.18, 0.08), red, 0, BOX.bottom + 0.08, BOX.rear + 0.02);
 
   // Floor cross-bearers on a sub-frame over the chassis rails.
   const bearers = 17;
@@ -511,10 +509,10 @@ export function buildTruck(opts: { logo: HTMLImageElement | null; quality: 'full
 
   // Rear mudguards over the duals, and mud flaps with red reflectors.
   const rearGuard = new CylinderGeometry(0.56, 0.56, 0.64, seg(28, 16), 1, true, 0.35, Math.PI - 0.7).rotateZ(Math.PI / 2);
-  kit.pair(rearGuard, plastic2, 0.95, R, REAR_AXLE);
+  for (const z of REAR) kit.pair(rearGuard, plastic2, 0.95, R, z);
   for (const s of [-1, 1]) {
-    kit.add(new BoxGeometry(0.58, 0.5, 0.012), plastic, s * 0.95, 0.47, REAR_AXLE + 0.62);
-    kit.add(lens(0.035), reflRed, s * 0.95, 0.62, REAR_AXLE + 0.632);
+    kit.add(new BoxGeometry(0.58, 0.5, 0.012), plastic, s * 0.95, 0.47, REAR[2] + 0.62);
+    kit.add(lens(0.035), reflRed, s * 0.95, 0.62, REAR[2] + 0.632);
   }
 
   kit.build(body);
@@ -524,8 +522,7 @@ export function buildTruck(opts: { logo: HTMLImageElement | null; quality: 'full
   const slots: { x: number; z: number; flip: boolean }[] = [];
   for (const s of [-1, 1]) {
     slots.push({ x: s * 0.99, z: FRONT_AXLE, flip: s < 0 });
-    slots.push({ x: s * 1.1, z: REAR_AXLE, flip: s < 0 });
-    slots.push({ x: s * 0.8, z: REAR_AXLE, flip: s < 0 });
+    for (const z of REAR) for (const x of [1.1, 0.8]) slots.push({ x: s * x, z, flip: s < 0 });
   }
   const profile = [
     [0.27, -0.1],
@@ -597,41 +594,6 @@ export function buildTruck(opts: { logo: HTMLImageElement | null; quality: 'full
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.set(0, 0.012, (zB + BOX.rear) / 2);
   group.add(shadow);
-
-  // Headlamps light the road for real. Each lamp is a focused warm halogen
-  // beam down the lane; a wide, dim spill between them lights the first few
-  // metres and is what the polished wheel tracks reflect back toward a camera
-  // off to the side. Spot lights face forward, so none of it lands on the cab.
-  for (const s of [-1, 1]) {
-    const lamp = new SpotLight('#ffe2b4', full ? 260 : 220, 80, 0.4, 0.8, 1);
-    lamp.position.set(s * 0.84, 1.41, zF - 0.16);
-    lamp.target.position.set(s * 0.55, 0, zF - 16);
-    group.add(lamp, lamp.target);
-  }
-  const spill = new SpotLight('#ffe6c0', full ? 26 : 22, 30, 1.2, 1, 1.6);
-  spill.position.set(0, 1.35, zF - 0.3);
-  spill.target.position.set(0, 0, zF - 6);
-  group.add(spill, spill.target);
-
-  // Glare: a hot core with a quick falloff, as a camera sees a lamp, rather than a broad disc.
-  const glowMat = new MeshBasicMaterial({ map: glareTexture(), transparent: true, depthWrite: false, blending: 2, side: DoubleSide });
-  const glows = new InstancedMesh(new PlaneGeometry(1, 1), glowMat, 4);
-  const m4 = new Matrix4();
-  [-0.8, -0.93, 0.8, 0.93].forEach((x, i) => {
-    const big = i % 2 === 0;
-    m4.compose(new Vector3(x, 1.41, zF - 0.1), group.quaternion, new Vector3(big ? 1.1 : 0.8, big ? 0.62 : 0.46, 1));
-    glows.setMatrixAt(i, m4);
-  });
-  group.add(glows);
-
-  const tailGlowMat = glowMat.clone();
-  tailGlowMat.map = radialTexture('rgba(255,60,40,0.55)', 'rgba(255,60,40,0)');
-  for (const s of [-1, 1]) {
-    const tg = new Mesh(new PlaneGeometry(0.5, 0.32), tailGlowMat);
-    tg.position.set(s * 1.0, 1.0, zR + 0.08);
-    tg.renderOrder = 2;
-    group.add(tg);
-  }
 
   return {
     group,
