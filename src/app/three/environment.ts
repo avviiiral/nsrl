@@ -26,18 +26,18 @@ import { horizonLightsTexture } from './textures';
  * it, and the lights that model the truck.
  */
 export const PALETTE = {
-  zenith: new Color('#3f78c4'),
-  upper: new Color('#6aa0da'),
-  horizon: new Color('#cfe0ee'),
+  zenith: new Color('#2f62a8'),
+  upper: new Color('#6c98cc'),
+  horizon: new Color('#f1d3a6'),
   /** Horizon with the sun behind you: dusty peach under a faint warm band. */
-  horizonAway: new Color('#c6dbec'),
-  belt: new Color('#cfe0ee'),
-  haze: new Color('#bccfdd'),
-  hazeAway: new Color('#b0c6da'),
-  sun: new Color('#fff1d6'),
-  cloudSun: new Color('#ffffff'),
-  cloudAway: new Color('#f1f4f7'),
-  cloudHigh: new Color('#dce6f0'),
+  horizonAway: new Color('#d9d3c8'),
+  belt: new Color('#ecd6b4'),
+  haze: new Color('#cfc3ac'),
+  hazeAway: new Color('#bcc0c4'),
+  sun: new Color('#ffcf8a'),
+  cloudSun: new Color('#ffe3b8'),
+  cloudAway: new Color('#eee8e2'),
+  cloudHigh: new Color('#d8dde6'),
 };
 
 export interface Environment {
@@ -48,7 +48,7 @@ export interface Environment {
   dispose(): void;
 }
 
-const SUN_DIR = new Vector3(0.5, 0.75, -0.45).normalize();
+const SUN_DIR = new Vector3(0.65, 0.38, -0.5).normalize();
 
 /** A colour (linear) or vector as a GLSL literal. */
 export const vec3 = (v: Color | Vector3) => `vec3(${v.toArray().join(', ')})`;
@@ -241,7 +241,7 @@ export function buildEnvironment(renderer: WebGLRenderer, scene: Scene): Environ
 
   // Lights: dusk sky fill, a low warm sun from ahead, a cool kicker from behind.
   group.add(new HemisphereLight('#cfe4ff', '#6b6248', 1.3));
-  const sun = new DirectionalLight('#fff3e0', 3);
+  const sun = new DirectionalLight('#ffd6a0', 3.2);
   sun.position.copy(SUN_DIR).multiplyScalar(60);
   group.add(sun);
   const kicker = new DirectionalLight('#dfe9ff', 0.6);

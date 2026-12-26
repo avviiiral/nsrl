@@ -33,3 +33,6 @@ truck's shadow, and the frame is rendered in HDR so lamps bloom, with fine film 
 
 Never use stock photos presented as NSRL's own operation, and never add client logos without a
 confirmed client relationship.
+
+## Hero truck (2026-12-26)
+Modelled on `public/images/nsrl-truck-loading-dock-1200.webp` (Eicher Pro 1059XP): rust-red cab, signboard, 4x2, single rear tyres (assumed from published specs; the photo shows only the front). A rear and side photo of the real truck would confirm body and wheel details.

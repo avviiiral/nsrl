@@ -42,6 +42,10 @@ import type { HighwayScene } from '../three/highway-scene';
         <path class="poster__hills-near" d="M0 160v-28l120-20 104 16 140-28 96 22 132-18 110 20 140-26 118 24 132-14 120 18 128-22 100 18v58Z" />
       </svg>
       <div class="poster__road"><div class="poster__surface"></div></div>
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="images/hero-poster-portrait.webp" />
+        <img class="poster__still" src="images/hero-poster.webp" alt="" />
+      </picture>
     </div>
     <canvas #canvas class="canvas"></canvas>
     <div class="grade"></div>

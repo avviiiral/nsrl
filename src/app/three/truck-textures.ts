@@ -90,68 +90,34 @@ function sweep(g: CanvasRenderingContext2D, W: number, H: number, mirror: boolea
 }
 
 export function boxSideTexture(logo: HTMLImageElement | null, logoAtEnd: 'left' | 'right', maxAnisotropy: number): CanvasTexture {
-  const [c, g] = canvas(2048, 677);
+  const [c, g] = canvas(2048, 1158) // matches the 4.42 x 2.5 m body, so the logo is not stretched
+  ;
   g.fillStyle = BODY_WHITE;
   g.fillRect(0, 0, c.width, c.height);
   sweep(g, c.width, c.height, logoAtEnd === 'left');
-  drawLogo(g, logo, 640, 140, 620);
+  drawLogo(g, logo, 560, 260, 780);
   g.fillStyle = '#15191b';
   g.textAlign = 'left';
-  g.font = `italic 800 124px ${FONT}`;
-  g.fillText('North South', 1030, 290, 800);
-  g.fillText('Roadlines', 1030, 420, 800);
+  g.font = `italic 800 150px ${FONT}`;
+  g.fillText('North South', 1050, 470, 880);
+  g.fillText('Roadlines', 1050, 610, 880);
   const t = texture(c);
   t.anisotropy = maxAnisotropy;
   return t;
 }
 
-export function boxFrontTexture(logo: HTMLImageElement | null, maxAnisotropy: number): CanvasTexture {
-  const [c, g] = canvas(1024, 1170);
-  const W = c.width;
-  const ppm = W / 2.45;
+export function signboardTexture(logo: HTMLImageElement | null, maxAnisotropy: number): CanvasTexture {
+  const [c, g] = canvas(1024, 420);
   g.fillStyle = BODY_WHITE;
-  g.fillRect(0, 0, W, c.height);
-  weather(g, W, c.height, 9);
-  rivets(g, 12, W, 18, 30);
-
-  // Only the top ~0.7 m clears the cab roof seen from the road, so everything sits in that band.
-  const logoW = 0.62 * ppm;
-  const logoH = drawLogo(g, logo, W / 2, 0.05 * ppm, logoW);
-
+  g.fillRect(0, 0, c.width, c.height);
+  drawLogo(g, logo, 512, 20, 460);
   g.fillStyle = '#121416';
-  g.textBaseline = 'alphabetic';
   g.textAlign = 'right';
-  g.font = `700 ${Math.round(0.075 * ppm)}px ${FONT}`;
-  g.fillText('NSRL. IN', W - 0.26 * ppm, 0.19 * ppm);
-
-  const y = 0.05 * ppm + Math.max(logoH, 0.36 * ppm) + 0.12 * ppm;
-  const gap = 0.08 * ppm;
-  g.font = `700 ${Math.round(0.105 * ppm)}px ${FONT}`;
-  g.textAlign = 'right';
-  g.fillText('GOODS', W / 2 - gap, y);
-  g.textAlign = 'left';
-  g.fillText('CARRIER', W / 2 + gap, y);
-  g.fillStyle = BRAND_RED;
-  g.beginPath();
-  g.arc(W / 2, y - 0.04 * ppm, 0.035 * ppm, 0, Math.PI * 2);
-  g.fill();
-  // Flourishes either side, as painted on the real truck, clear of the longer word.
-  const reach = gap + Math.max(g.measureText('GOODS').width, g.measureText('CARRIER').width) + 0.05 * ppm;
-  g.strokeStyle = '#121416';
-  g.lineWidth = 4;
-  g.lineCap = 'round';
-  for (const s of [-1, 1]) {
-    const x0 = W / 2 + s * reach;
-    const x1 = W / 2 + s * (reach + 0.26 * ppm);
-    g.beginPath();
-    g.moveTo(x0, y - 0.04 * ppm);
-    g.bezierCurveTo(x0 + s * 0.07 * ppm, y - 0.1 * ppm, x0 + s * 0.14 * ppm, y + 0.02 * ppm, x1, y - 0.055 * ppm);
-    g.stroke();
-    g.beginPath();
-    g.arc(x1 + s * 0.018 * ppm, y - 0.06 * ppm, 0.016 * ppm, 0, Math.PI * 2);
-    g.stroke();
-  }
-
+  g.font = `700 40px ${FONT}`;
+  g.fillText('NSRL.IN', 990, 52);
+  g.textAlign = 'center';
+  g.font = `700 76px ${FONT}`;
+  g.fillText('GOODS  \u2022  CARRIER', 512, 385, 900);
   const t = texture(c);
   t.anisotropy = maxAnisotropy;
   return t;
@@ -162,7 +128,7 @@ export function boxFrontTexture(logo: HTMLImageElement | null, maxAnisotropy: nu
  * on the outline, and the "HORN OK PLEASE" that Indian trucks carry on the back.
  */
 export function boxRearTexture(logo: HTMLImageElement | null, maxAnisotropy: number): CanvasTexture {
-  const [c, g] = canvas(1024, 1150);
+  const [c, g] = canvas(1024, 1191);
   g.fillStyle = BODY_WHITE;
   g.fillRect(0, 0, c.width, c.height);
   sweep(g, c.width, c.height, false);

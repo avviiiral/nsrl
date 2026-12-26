@@ -3,7 +3,7 @@
   position: relative;
   display: block;
   overflow: hidden;
-  background: #bccfdd;
+  background: #cfc3ac;
 }
 
 .poster,
@@ -17,11 +17,11 @@
 .poster {
   background: linear-gradient(
     180deg,
-    #3f78c4 0%,
-    #5590d0 26%,
-    #6aa0da 40%,
-    #a9c8e6 50%,
-    #d8e6f0 56.5%,
+    #2f62a8 0%,
+    #4a7cba 26%,
+    #6c98cc 40%,
+    #b9c4cc 50%,
+    #f1d3a6 56.5%,
     #8fa878 58%,
     #6f8456 100%
   );
@@ -123,4 +123,13 @@
       linear-gradient(90deg, rgb(10 12 14 / 0.86) 0%, rgb(10 12 14 / 0.55) 34%, transparent 58%),
       linear-gradient(0deg, rgb(10 12 14 / 0.7) 0%, transparent 30%);
   }
+}
+
+/* A still of the opening 3D shot; the CSS road underneath shows if it fails to load. */
+.poster__still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }

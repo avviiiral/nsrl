@@ -35,10 +35,11 @@ const LANE_X = -1.8;
  * highway toward the sunset.
  */
 const SHOTS = [
-  { pos: [8, 1.7, -18], look: [-1.8, 2.2, 0], fov: 32 },
-  { pos: [25, 2.4, 0.7], look: [-1.8, 2.1, 0.7], fov: 32 },
-  { pos: [1, 3.4, 27], look: [-2.2, 2.0, 1], fov: 32 },
-  { pos: [-25, 2.6, 0.7], look: [-1.8, 2.1, 0.7], fov: 32 },
+  { pos: [6, 1.7, -15], look: [-1.8, 2.0, -1.8], fov: 32 }, // front three-quarter
+  { pos: [6.5, 2.3, -10], look: [-1.8, 2.5, -3.2], fov: 30 }, // cab and branding
+  { pos: [16, 2.3, -1.3], look: [-1.8, 2.0, -1.3], fov: 32 }, // side profile
+  { pos: [7, 2.8, 10], look: [-1.8, 2.0, -0.8], fov: 32 }, // rear three-quarter
+  { pos: [10, 5.8, 20], look: [-2.6, 1.4, -10], fov: 44 }, // wide highway
 ] as const;
 
 /** How far the subject is pushed off-centre: right on desktop, up on phones. */
